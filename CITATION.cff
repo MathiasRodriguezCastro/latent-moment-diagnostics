@@ -11,7 +11,7 @@ type: software
 authors:
   - family-names: "Rodríguez Castro"
     given-names: "Mathias"
-    affiliation: "Facultad de Ingeniería, Universidad de la República, Montevideo, Uruguay"
+    affiliation: "Universidad de la República, Montevideo, Uruguay"
     email: "mathiasr@fing.edu.uy"
 version: "1.0.0"
 date-released: "2026-06-14"
@@ -28,10 +28,10 @@ keywords:
 doi: "10.5281/zenodo.20692879"
 preferred-citation:
   type: article
-  title: "A finite-sample diagnostic for sparsity and weak identification in latent moment estimators"
+  title: "Diagnosing sparsity and weak identification in latent moment estimation"
   authors:
     - family-names: "Rodríguez Castro"
       given-names: "Mathias"
-      affiliation: "Facultad de Ingeniería, Universidad de la República, Montevideo, Uruguay"
+      affiliation: "Universidad de la República, Montevideo, Uruguay"
   year: 2026
   notes: "Manuscript submitted for publication (Statistics and Computing)."

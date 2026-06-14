@@ -38,10 +38,10 @@
 \DeclareMathOperator{\rank}{rank}
 \DeclareMathOperator*{\argmin}{arg\,min}
 
-\title{A finite-sample diagnostic for sparsity and weak identification\\
-in latent moment estimators}
+\title{Diagnosing sparsity and weak identification\\
+in latent moment estimation}
 \author{Mathias Rodr\'iguez Castro\thanks{%
-Facultad de Ingenier\'ia, Universidad de la Rep\'ublica, Montevideo, Uruguay.
+Current affiliation: Universidad de la Rep\'ublica, Montevideo, Uruguay.
 Email: \texttt{mathiasr@fing.edu.uy}.}}
 \date{\today}
 
@@ -55,16 +55,15 @@ unpredictably in finite samples, leaving a practitioner with no signal for when 
 estimate. We show that this instability is the superposition of two distinct failure
 modes---\emph{sparsity} (few observations per observable cell) and \emph{weak identification} (a
 near-singular matrix mixing latent types into observables)---and that they combine into a single
-data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$. We prove by the delta method that
-the error scales as $\smin(A)^{-1}n^{-1/2}$, and document empirically (i) a \emph{collapse law}: the
-finite-sample error collapses onto $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$ across
-latent dimension, sample size, proxy strength and two distinct estimators; the collapse is \emph{sharp}
-in structured and overidentified settings, while in random just-identified mixtures the scalar remains
-predictive but less power-law-like; (ii) a \emph{quantitative separation} of the two modes; and (iii)
-an \emph{actionable diagnostic rule}: $\rhoh$ predicts at the instance level whether a point estimate
-is reliable (AUC $0.94$), with a held-out-validated threshold. When the rule flags ``unreliable'',
-point-based confidence intervals are valid but vacuous (or invalid under a strong-identification
-assumption), and the informative action is to report identified-set bounds. We illustrate the
+data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, which the delta method shows
+controls the error scale $\smin(A)^{-1}n^{-1/2}$. Empirically, $\rhoh$ collapses the finite-sample
+error onto a single curve, $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent
+dimension, sample size, proxy strength and two distinct estimators---sharply in structured and
+overidentified settings, and more loosely, though still predictively, in random just-identified
+mixtures. It also separates the two modes quantitatively and yields an actionable rule: at the
+instance level, $\rhoh$ predicts whether a point estimate is reliable (AUC $0.94$) with a
+held-out-validated threshold. When the rule flags ``unreliable'', point-based confidence intervals are
+valid but vacuous; the informative action is to report identified-set bounds. We illustrate the
 diagnostic on the real NSW dataset.
 \end{abstract}
 
@@ -251,9 +250,11 @@ regime), then
 
 \begin{proof}
 By Assumption~\ref{a2}, for large $n$ the constraints $\theta\ge 0$ are inactive with probability
-$\to 1$ (the complementary event contributes $o(n^{-1})$ to the expectation, since $\theta_0$ is
-interior and the tail mass decays exponentially), so on that event $\hat\theta$ solves the problem with
-the \emph{single} active constraint $\bm 1^\top\theta=1$. Writing $\hat\theta=\theta_0+\Delta$ (with
+$\to 1$, and the complementary event contributes $o(n^{-1})$ to the expectation in the fixed-$A$,
+interior-$\theta_0$ regime considered here: $\hat m$ concentrates in a neighborhood of $m_0$, and by
+local Lipschitz regularity of the constrained least-squares map $\hat\theta$ then lies in an interior
+neighborhood of $\theta_0$, so the active-bound event is eventually negligible. On that event
+$\hat\theta$ solves the problem with the \emph{single} active constraint $\bm 1^\top\theta=1$. Writing $\hat\theta=\theta_0+\Delta$ (with
 $\bm 1^\top\Delta=0$, since $\bm 1^\top\theta_0=1$) and using $m_0=A\theta_0$, the objective is
 $\tfrac12\norm{A\Delta-(\hat m-m_0)}_W^2$; that is, $\hat\Delta$ solves the least-squares problem
 \emph{restricted to the tangent space} $\mathcal T$---not the unrestricted $A^{+}_W\hat m$, which in

@@ -133,8 +133,8 @@ src/estimadores_po/
 Si usás este código, citá el repositorio (ver `CITATION.cff`, DOI
 [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879)) y el artículo:
 
-> M. Rodríguez Castro, *A finite-sample diagnostic for sparsity and weak identification in latent
-> moment estimators* (manuscrito enviado, 2026).
+> M. Rodríguez Castro, *Diagnosing sparsity and weak identification in latent moment estimation*
+> (manuscrito enviado, 2026).
 
 ## Licencia
 

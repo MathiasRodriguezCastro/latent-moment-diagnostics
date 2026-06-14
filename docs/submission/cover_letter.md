@@ -4,8 +4,8 @@
 
 Dear Editors,
 
-We submit for your consideration the manuscript **"A finite-sample diagnostic for sparsity and weak
-identification in latent moment estimators"** for publication in *Statistics and Computing*.
+We submit for your consideration the manuscript **"Diagnosing sparsity and weak identification in
+latent moment estimation"** for publication in *Statistics and Computing*.
 
 Estimators of joint probabilities of potential outcomes (e.g. Shingaki & Kuroki, 2021; Kawakami et
 al., 2023) recover causal quantities that average effects cannot, but they are notoriously unstable in
@@ -43,4 +43,4 @@ Thank you for your consideration.
 Sincerely,
 
 Mathias Rodríguez Castro
-Facultad de Ingeniería, Universidad de la República · Montevideo, Uruguay · mathiasr@fing.edu.uy
+Universidad de la República · Montevideo, Uruguay · mathiasr@fing.edu.uy

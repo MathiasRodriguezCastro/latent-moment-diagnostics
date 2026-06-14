@@ -8,7 +8,7 @@ standard `article` class as a faithful preview); the Springer-template port uses
 ## Author info — status
 
 - **Author**: Mathias Rodríguez Castro.
-- **Affiliation**: Facultad de Ingeniería, Universidad de la República, Montevideo, Uruguay.
+- **Affiliation**: Universidad de la República, Montevideo, Uruguay (current affiliation).
 - **Corresponding-author email**: `mathiasr@fing.edu.uy`.
 - **ORCID**: not registered (optional; free at orcid.org — add later if desired).
 - **Funding**: "The author received no specific funding for this work."
