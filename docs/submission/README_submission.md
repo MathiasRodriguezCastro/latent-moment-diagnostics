@@ -13,8 +13,8 @@ standard `article` class as a faithful preview); the Springer-template port uses
 - **ORCID**: not registered (optional; free at orcid.org — add later if desired).
 - **Funding**: "The author received no specific funding for this work."
 - **Repository**: <https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics>.
-- **Still to add**: the **Zenodo DOI** (create a GitHub release, then mint a DOI via Zenodo); the
-  data-availability statement cites the GitHub URL now and the DOI upon acceptance.
+- **Zenodo DOI**: [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879) (in the
+  data-availability statement and `CITATION.cff`).
 
 ## Porting to the Springer template ([iicol])
 

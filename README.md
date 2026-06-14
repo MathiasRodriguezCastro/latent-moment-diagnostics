@@ -1,5 +1,8 @@
 # estimadores_po
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20692879.svg)](https://doi.org/10.5281/zenodo.20692879)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Evaluación finito-muestral de estimadores de **probabilidades conjuntas de resultados
 potenciales** `π_{ab} = P{Y(1)=a, Y(0)=b}`.
 
@@ -127,7 +130,8 @@ src/estimadores_po/
 
 ## Cita
 
-Si usás este código, citá el repositorio (ver `CITATION.cff`) y el artículo:
+Si usás este código, citá el repositorio (ver `CITATION.cff`, DOI
+[10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879)) y el artículo:
 
 > M. Rodríguez Castro, *A finite-sample diagnostic for sparsity and weak identification in latent
 > moment estimators* (manuscrito enviado, 2026).
