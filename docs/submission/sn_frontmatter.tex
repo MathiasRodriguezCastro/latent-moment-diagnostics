@@ -56,9 +56,10 @@ matrix mixing latent types into observables). These combine into a single data-c
 $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, whose identification component is justified by the delta
 method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the rarest-cell count. Empirically,
 $\rhoh$ collapses the finite-sample error onto a single curve,
-$\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent dimension, sample size, proxy
-strength and two distinct estimators---sharply in structured and overidentified settings, and more
-loosely, though still predictively, in random just-identified mixtures. It also separates the two
+$\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent dimension, sample size and
+proxy strength---sharply in structured and overidentified mixtures, and more loosely, though still
+predictively, in random just-identified ones---and it remains predictive for a second estimator. It
+also separates the two
 modes quantitatively and yields an actionable rule: at the instance level, $\rhoh$ predicts whether a
 point estimate is reliable (AUC $0.94$) with a held-out-validated threshold. When the rule flags
 ``unreliable'', point-based confidence intervals are either valid but vacuous, or invalid under

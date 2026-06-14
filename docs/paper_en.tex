@@ -59,9 +59,10 @@ data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, whose iden
 justified by the delta method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the
 rarest-cell count. Empirically, $\rhoh$ collapses the finite-sample
 error onto a single curve, $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent
-dimension, sample size, proxy strength and two distinct estimators---sharply in structured and
-overidentified settings, and more loosely, though still predictively, in random just-identified
-mixtures. It also separates the two modes quantitatively and yields an actionable rule: at the
+dimension, sample size and proxy strength---sharply in structured and overidentified mixtures, and
+more loosely, though still predictively, in random just-identified ones---and it remains predictive
+for a second estimator. It also separates the two modes quantitatively and yields an actionable rule:
+at the
 instance level, $\rhoh$ predicts whether a point estimate is reliable (AUC $0.94$) with a
 held-out-validated threshold. When the rule flags ``unreliable'', point-based confidence intervals are
 either valid but vacuous, or invalid under strong-identification assumptions; the informative action is
@@ -97,8 +98,8 @@ the rarest cell. Our results: a \textbf{collapse law} with exponent $-1$ motivat
 (\S\ref{sec:teoria}, \S\ref{sec:colapso}); the \textbf{quantitative separation} of the two modes
 (\S\ref{sec:descomp}); an \textbf{actionable rule} validated held-out (\S\ref{sec:regla});
 \textbf{generalization}---with the \emph{estimated} matrix $\hat A$ (\S\ref{sec:real}) and across
-latent dimensions and two distinct estimators (\S\ref{sec:general}); and robust \textbf{inference} in
-the non-identified regime (\S\ref{sec:inferencia}), illustrated on real data (\S\ref{sec:nsw}).
+latent dimensions and a second estimator (\S\ref{sec:general}); and robust \textbf{inference} under
+weak identification (\S\ref{sec:inferencia}), illustrated on real data (\S\ref{sec:nsw}).
 
 \section{Related work}
 \label{sec:related}
@@ -442,8 +443,8 @@ $n$---that is, $\rhoh$ is not specific to one estimator.
 
 \paragraph{DGP families.} The slope $\approx -1$ holds for structured latent distributions $\theta_0$,
 not just Dirichlet: dominant diagonal (slope $-0.97$, $R^2=0.92$) and rare causal effect ($-0.98$,
-$R^2=0.85$). Overall, the collapse appears across latent dimensions, proxy strengths, two estimators
-and several DGP families.
+$R^2=0.85$). Overall, the collapse appears across latent dimensions, proxy strengths and several DGP
+families, and remains predictive for a second estimator.
 
 \subsection{The computable diagnostic and the family of $A$}
 \label{sec:robustez}
@@ -533,7 +534,7 @@ definition of $\rhoh$.
   \label{fig:regla}
 \end{figure}
 
-\subsection{Inference and bounds in the non-identified regime}
+\subsection{Inference and bounds under weak identification}
 \label{sec:inferencia}
 
 What to do when the rule flags ``unreliable''? It helps to distinguish two pathologies of a confidence
@@ -607,7 +608,8 @@ does \emph{not} produce a clean collapse. The diagnostic is sharp when identific
 an ordering device when it is poor.
 (iii) The Imbens--Manski interval is mildly anticonservative in finite samples; the bounds with honest
 $\varepsilon$ are the safe fallback. (iv) The rule threshold $c$ is specific to the estimator family and
-calibrated per configuration. (v) We could not deterministically reproduce the exact point result of
+tolerance $\tau$, and should be calibrated on a representative simulation grid. (v) We could not
+deterministically reproduce the exact point result of
 the NSW case study from the published description---an underdetermination of the published method
 (unspecified initialization/hyperparameters of the augmented Lagrangian)---which is \emph{consistent}
 with the diagnostic placing NSW in the weak-identification region.
@@ -624,8 +626,9 @@ bounds. The collapse is \emph{sharp} in structured and overidentified settings, 
 diagnostic always orders the error, and produces the clean $-1$ law when identification is rich. Just as
 the first-stage $F$ statistic made the check for weak instruments routine, $\rhoh$ offers a one-line
 diagnostic for this family of estimators---with the advantage of unifying identification and sparsity in
-a single quantity. The generality of the phenomenon (two estimators, several latent dimensions and DGP
-families) suggests the collapse law may hold for other moment estimators on singular models;
+a single quantity. The generality of the phenomenon (several latent dimensions and DGP families, with
+predictive generalization to a second estimator) suggests the collapse law may hold for other moment
+estimators on singular models;
 characterizing its scope is future work.
 
 \section*{Statements and Declarations}
