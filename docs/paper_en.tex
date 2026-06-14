@@ -21,6 +21,7 @@
 
 \graphicspath{{figuras/}}
 \geometry{margin=2.55cm}
+\emergencystretch=2em  % absorbe overfulls menores de prosa (palabras \texttt largas) sin afectar buenas líneas
 \hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
 
 \newtheorem{proposition}{Proposition}
@@ -234,10 +235,11 @@ where $(AZ)^{+}_W=\big((AZ)^\top W (AZ)\big)^{-1}(AZ)^\top W$ is the least-squar
 \emph{restricted to $\mathcal T$} and $\Sigma_m=\operatorname{diag}(m_0)-m_0 m_0^\top$. In particular,
 for $W=I$,
 \begin{equation}
-  \EE\norm{\hat\theta-\theta_0}_2^2\ \le\ \frac{1}{n\,\smin(A)^2}+o(n^{-1}),
-  \qquad
+\begin{aligned}
+  \EE\norm{\hat\theta-\theta_0}_2^2 &\ \le\ \frac{1}{n\,\smin(A)^2}+o(n^{-1}),\\[2pt]
   \mathrm{RMSE}_{TV}:=\Big\{\EE\big[\big(\tfrac12\norm{\hat\theta-\theta_0}_1\big)^2\big]\Big\}^{1/2}
-  \ \le\ \frac{\sqrt L}{2\,\smin(A)\,\sqrt n}+o(n^{-1/2}).
+  &\ \le\ \frac{\sqrt L}{2\,\smin(A)\,\sqrt n}+o(n^{-1/2}).
+\end{aligned}
   \label{eq:bound}
 \end{equation}
 If, in addition, the minimum observable mass satisfies $m_{\min}:=\min_j(m_0)_j\asymp L^{-1}$ (sparse
@@ -270,10 +272,13 @@ relevant smallest singular value}---and therefore
 $\norm{B}_{\mathrm{op}}=\smin(AZ)^{-1}\le\smin(A)^{-1}$. With $B^\top B=(AZ)^{+\top}(AZ)^{+}$ (since
 $Z^\top Z=I$),
 \[
-  \EE\norm{\hat\theta-\theta_0}_2^2=\tfrac1n\operatorname{tr}(\Sigma_\theta)+o(n^{-1})
-  =\tfrac1n\operatorname{tr}\!\big(\Sigma_m\,B^\top B\big)+o(n^{-1})
-  \le \tfrac1n\,\norm{B^\top B}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)+o(n^{-1})
+\begin{aligned}
+  \EE\norm{\hat\theta-\theta_0}_2^2
+  &=\tfrac1n\operatorname{tr}(\Sigma_\theta)+o(n^{-1})
+  =\tfrac1n\operatorname{tr}\!\big(\Sigma_m\,B^\top B\big)+o(n^{-1})\\
+  &\le \tfrac1n\,\norm{B^\top B}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)+o(n^{-1})
   \le \tfrac{1}{n\,\smin(A)^2}+o(n^{-1}),
+\end{aligned}
 \]
 where the first equality is the first-order expansion (with $o(n^{-1})$ remainder from the
 linearization and the boundary event), and we use
@@ -602,10 +607,10 @@ does \emph{not} produce a clean collapse. The diagnostic is sharp when identific
 an ordering device when it is poor.
 (iii) The Imbens--Manski interval is mildly anticonservative in finite samples; the bounds with honest
 $\varepsilon$ are the safe fallback. (iv) The rule threshold $c$ is specific to the estimator family and
-calibrated per configuration. (v) The exact point result of the NSW case study is not deterministically
-reproducible---an underdetermination of the published method (unspecified initialization/hyperparameters
-of the augmented Lagrangian)---which is \emph{consistent} with the diagnostic placing NSW in the
-weak-identification region.
+calibrated per configuration. (v) We could not deterministically reproduce the exact point result of
+the NSW case study from the published description---an underdetermination of the published method
+(unspecified initialization/hyperparameters of the augmented Lagrangian)---which is \emph{consistent}
+with the diagnostic placing NSW in the weak-identification region.
 
 \section{Conclusion}
 
@@ -775,7 +780,7 @@ uses the DGP of \citet{kawakami2023noncompliance} with instrument $Z$ and proxy 
 
 \paragraph{Grids.} Each configuration is a triple $(K,n,\delta)$ (or $(n,\delta)$ with the real
 estimator). The headline sweeps are:
-\begin{center}\small
+\begin{center}\footnotesize
 \begin{tabular}{lll}
 \toprule
 Experiment & Grid & Replicates \\
@@ -790,10 +795,10 @@ The collapse sweeps $4\times6\times4=96$ configurations. The error metric is the
 $\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1$ (abstract estimators) or the RMSE
 of the PNS functional (real estimator).
 
-\paragraph{Seeds and reproducibility.} Each configuration uses a generator
-$\texttt{np.random.default\_rng}((\texttt{seed},K,n,\lfloor100\delta\rfloor))$, deterministically
-derived from the global seed ($\texttt{seed}=0$ by default), so replicates are independent across
-configurations and reproducible. We report Monte Carlo standard error
+\paragraph{Seeds and reproducibility.} Each configuration uses a NumPy \texttt{default\_rng} generator
+seeded by the tuple $(\texttt{seed},K,n,\lfloor100\delta\rfloor)$, deterministically derived from the
+global seed ($\texttt{seed}=0$ by default), so replicates are independent across configurations and
+reproducible. We report Monte Carlo standard error
 $\mathrm{SE}=\hat\sigma_{\mathrm{TV}}/\sqrt R$ in each cell, and bootstrap confidence intervals ($B$
 resamples over the configurations) for all headline numbers (log-log slopes, $R^2$, AUC, $\rho^\ast$).
 The per-experiment CSVs store the seed, configuration and estimator version.
@@ -821,15 +826,14 @@ verifies this against the \texttt{cvxpy} convex QP (no post-processing) on easy 
 \paragraph{Computing $\rhoh$.} Given a dataset, the diagnostic is computed in $O(qL\min(q,L))$ (one SVD
 of $\hat A$ plus a minimum over $q$ cells):
 \begin{verbatim}
-   Input: A_hat (q x L), counts N_j of the q cells, total n
-   1.  m_hat[j] = N_j / n                       # observable frequencies
-   2.  s = singular_values(A_hat)               # SVD of the mixture
-   3.  sigma_min = s[-1]                         # smallest singular value (> 0 if strong id.)
-   4.  m_min = min_j m_hat[j]                    # rarest observable cell
-   #   (degeneracy-robust option, Jeffreys/KT):
-   #   m_min = min_j (N_j + 1/2) / (n + q/2)
-   5.  rho_hat = sigma_min * sqrt(n * m_min)     # diagnostic
-   Output: rho_hat   (larger = more reliable point estimate)
+  Input: A_hat (q x L), cell counts N_j, total n
+  1. m_hat[j] = N_j / n               # observable frequencies
+  2. s = singular_values(A_hat)       # SVD of the mixture
+  3. sigma_min = s[-1]                # smallest singular value
+  4. m_min = min_j m_hat[j]           # rarest observable cell
+     # degeneracy-robust (Jeffreys/KT): (N_j + 1/2)/(n + q/2)
+  5. rho_hat = sigma_min * sqrt(n * m_min)
+  Output: rho_hat   (larger = more reliable point estimate)
 \end{verbatim}
 In the collapse study (oracle), $\hat m_{\min}$ is replaced by the population minimum $\min_j(m_0)_j$
 (available by design), i.e.\ $\rho_0$ is reported; the two agree as $n\,m_{\min,0}\to\infty$.
