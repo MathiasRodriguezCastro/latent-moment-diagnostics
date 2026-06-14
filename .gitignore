@@ -1,0 +1,16 @@
+results/*
+!results/frozen/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+*.pyc
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.bbl
+*.blg
+*.toc
+*.synctex.gz
