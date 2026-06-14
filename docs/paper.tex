@@ -1,0 +1,848 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{natbib}
+
+\graphicspath{{figuras/}}
+\geometry{margin=2.55cm}
+\hypersetup{colorlinks=true, linkcolor=blue!50!black, citecolor=blue!50!black, urlcolor=blue!50!black}
+
+\newtheorem{proposition}{Proposición}
+\newtheorem{lemma}{Lema}
+\newtheorem{assumption}{Supuesto}
+\newtheorem{remark}{Observación}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\rhoh}{\hat\rho}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\Nmin}{N_{\min}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\title{Un escalar predictivo que unifica \emph{sparsity} e identificación débil\\
+en la estimación de probabilidades conjuntas de resultados potenciales}
+\author{Mathias Rodríguez Castro}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Los estimadores de probabilidades conjuntas de resultados potenciales
+\citep{shingaki2021joint,kawakami2023noncompliance} son más informativos que un efecto causal
+promedio, pero se degradan de forma impredecible en muestras finitas, y un practicante no tiene
+cómo saber \emph{cuándo confiar} en la estimación puntual. Mostramos que esa degradación es la
+superposición de dos modos de falla —\emph{sparsity} (pocos datos por celda observable) e
+identificación débil (la matriz que mezcla tipos latentes en observables es casi singular)— que se
+combinan en un único escalar computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$ (en
+el setting oráculo $\hat A=A$). Probamos por el
+método delta que el error escala como $\smin(A)^{-1}n^{-1/2}$, y mostramos empíricamente (i) una
+\emph{ley de colapso}: el error finito-muestral colapsa sobre $\mathrm{RMSE}\approx c/\rhoh$ con
+exponente $\approx -1$, a través de la dimensión latente ($L=4..25$), el tamaño muestral, la fuerza
+del proxy y \emph{dos} estimadores distintos, donde ningún factor aislado ($n$, $\kappa$, $\delta$)
+colapsa; el colapso es \emph{nítido} en settings estructurados y sobreidentificados, mientras que en
+mezclas aleatorias \emph{just}-identificadas el escalar sigue siendo predictivo pero menos parecido a
+una ley de potencia; (ii) la \emph{separación cuantitativa} de los dos modos, que entran
+multiplicativamente; y
+(iii) una \emph{regla diagnóstica accionable}: $\rhoh$ predice a nivel de instancia si la estimación
+puntual es confiable (AUC $=0.94$), con un umbral que generaliza held-out. Cuando la regla marca
+``no confiable'', los intervalos de confianza basados en la estimación puntual son válidos pero
+vacuos (o inválidos si presuponen identificación fuerte), y la acción informativa es reportar los
+\emph{bounds} del conjunto identificado. Ilustramos el diagnóstico sobre
+el dataset real (NSW) del case study de \citet{shingaki2021joint}.
+\end{abstract}
+
+\section{Introducción}
+
+Las probabilidades conjuntas de resultados potenciales $\pi_{ab}=\PP\{Y(1)=a,Y(0)=b\}$ son
+componentes fundamentales de la inferencia causal: a partir de ellas se obtienen las probabilidades
+de causación \citep{tianpearl2000}, proporciones de unidades beneficiadas o perjudicadas, y otros
+objetos no recuperables observando sólo las marginales de $Y(1)$ y $Y(0)$. Como $Y(1)$ y $Y(0)$ no
+se observan simultáneamente, su distribución conjunta no es identificable sin supuestos.
+\citet{shingaki2021joint} y \citet{kawakami2023noncompliance} proponen condiciones de identificación
+con información de covariables/proxies, y estimadores basados en modelos singulares y el método del
+Lagrangiano aumentado.
+
+Estos estimadores comparten un patrón empírico inquietante: funcionan bien en algunos regímenes y se
+vuelven muy inestables en otros, con muchos \emph{outliers} cuando ``es difícil juzgar que las
+condiciones de identificación se cumplen'' \citep{shingaki2021joint}. El practicante carece de una
+señal para decidir \emph{cuándo confiar} en la estimación puntual. Este trabajo provee esa señal.
+
+\paragraph{Contribución.} Mostramos que la inestabilidad es la superposición de \emph{dos} modos de
+falla distintos —\emph{sparsity} e identificación débil— y que se combinan en un único escalar
+computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, donde $\smin(\hat A)$ es el
+menor valor singular de la mezcla estimada y $n\,\hat m_{\min}$ el conteo observado en la celda más
+rara. Nuestros
+resultados: una \textbf{ley de colapso} con exponente $-1$ motivada por la teoría
+(\S\ref{sec:teoria}, \S\ref{sec:colapso}); la \textbf{separación cuantitativa} de los dos modos
+(\S\ref{sec:descomp}); una \textbf{regla accionable} validada held-out (\S\ref{sec:regla}); la
+\textbf{generalización} —con la matriz \emph{estimada} $\hat A$ (\S\ref{sec:real}) y a través de
+dimensiones latentes y de dos estimadores distintos (\S\ref{sec:general})—; y la \textbf{inferencia}
+robusta en la zona no identificada
+(\S\ref{sec:inferencia}), ilustrada sobre datos reales (\S\ref{sec:nsw}).
+
+\section{Trabajo relacionado}
+\label{sec:related}
+
+\paragraph{Probabilidades de tipos de resultado potencial y de causación.}
+\citet{pearl2009} y \citet{tianpearl2000} formalizaron las probabilidades de causación (necesidad,
+suficiencia, y necesidad-y-suficiencia) a partir de las probabilidades conjuntas de resultados
+potenciales, mostrando que no son identificables sin supuestos adicionales. Para evitar supuestos
+fuertes como la monotonicidad, \citet{shingaki2021joint} y \citet{kawakami2023noncompliance} usan
+información de covariables/proxies para identificar las conjuntas —y de ahí las de causación— en
+estudios observacionales y en ensayos con cumplimiento imperfecto, reduciendo la estimación a la de
+\emph{modelos singulares} —donde la asintótica regular falla cerca de la frontera del espacio de
+parámetros \citep{watanabe2009}— que resuelven con el método del Lagrangiano aumentado
+\citep{birginmartinez2020,nocedalwright2006}. Extensiones recientes incorporan proxies en estudios
+experimentales \citep{shingaki2023proxy} y variables continuas o vectoriales
+\citep{kawakami2024poc}. Nuestro trabajo es ortogonal: no propone una identificación nueva, sino que
+toma estos estimadores como dados y provee un \emph{diagnóstico finito-muestral} de su confiabilidad.
+
+\paragraph{Bounds e identificación parcial.}
+Cuando la identificación puntual no es confiable, la tradición es reportar \emph{bounds}:
+\citet{balkepearl1997} para efectos causales con cumplimiento imperfecto, \citet{tianpearl2000} para
+probabilidades de causación, y \citet{kurokicai2011} bounds más angostos usando covariables. La
+inferencia sobre un parámetro parcialmente identificado se hace con la construcción de
+\citet{imbensmanski2004}. En nuestro pipeline estos bounds son la acción recomendada cuando $\rhoh$
+marca no-identificación (\S\ref{sec:inferencia}).
+
+\paragraph{Identificación débil y {GMM} mal condicionado.}
+Nuestro estimador es un \emph{mínimo de distancia} ($\min\norm{A\theta-\hat m}_W^2$), un caso de
+{GMM} con momentos lineales en $\theta$; el régimen de proxy débil ($\smin(A)\to 0$) es el análogo
+exacto del de \emph{identificación débil} en {GMM} y de los \emph{instrumentos débiles}
+\citep{stockwright2000,stockwrightyogo2002,andrewscheng2012}, donde el Jacobiano de momentos es casi
+deficiente de rango y la inferencia basada en normalidad asintótica o bootstrap es poco confiable. En
+ese contexto, el estadístico $F$ de primera etapa (o el parámetro de concentración) es el diagnóstico
+estándar de la fuerza de identificación. Nuestro $\rhoh$ cumple un rol análogo —un escalar computable
+que la cuantifica— pero, a diferencia del $F$, \emph{combina identificación con sparsity}
+($\Nmin$), capturando ambos modos de falla en una sola cantidad. La inconsistencia del bootstrap
+ingenuo en la frontera del espacio de parámetros \citep{andrews2000boundary} y las alternativas
+consistentes como el subsampling \citep{politisromano1999} motivan nuestra \S\ref{sec:inferencia}.
+
+\paragraph{Diagnósticos finito-muestrales (vs.\ chequeos poblacionales).}
+A diferencia de los chequeos de identificación \emph{poblacional} —ignorabilidad y solapamiento
+\citep{rosenbaumrubin1983,imbensrubin2015}, o tests previos de fuerza de instrumento— nuestro
+$\rhoh$ es un diagnóstico \emph{finito-muestral}: predice la estabilidad del estimador resultante en
+\emph{este} dataset. En esto se emparenta con los diagnósticos de colinealidad basados en el número
+de condición \citep{belsley1980}, pero $\rhoh$ va más allá del condicionamiento de $A$: $1/\kappa(A)$
+ignora el tamaño y la sparsity y, empíricamente, es el peor de los diagnósticos comparados
+(Tabla~\ref{tab:auc}). El nuestro es así complementario a los chequeos poblacionales: incluso bajo
+identificación poblacional válida, una instancia concreta puede ser no confiable, y $\rhoh$ lo
+detecta.
+
+\section{Problema de momentos y los dos modos de falla}
+\label{sec:setup}
+
+Sea $T\in\{1,\dots,L\}$ un tipo latente con distribución $\theta_0\in\Delta^{L-1}$ (el simplex de
+probabilidad). En el caso binario $T=(Y(1),Y(0))$ y $L=4$; con outcome de $K$ categorías $L=K^2$; en
+non-compliance, $T=(D(1),D(0),Y(1),Y(0))$ y $L=16$ \citep{kawakami2023noncompliance}. Una matriz de
+mezcla columna-estocástica $A\in\RR^{q\times L}$ codifica cómo cada tipo contribuye a cada una de las
+$q$ celdas observables, vía la relación poblacional de momentos
+\begin{equation}
+  m_0 = A\,\theta_0, \qquad m_0\in\Delta^{q-1}.
+  \label{eq:moments}
+\end{equation}
+De $n$ observaciones i.i.d.\ se estima $\hat m$ (frecuencias empíricas), y el estimando se recupera
+por el método de momentos restringido al simplex,
+\begin{equation}
+  \hat\theta \in \argmin_{\theta\ge 0,\,\bm 1^\top\theta=1}\ \tfrac12\norm{A\theta-\hat m}_W^2 .
+  \label{eq:cls}
+\end{equation}
+Los estimadores de \citet{shingaki2021joint} y \citet{kawakami2023noncompliance} son instancias de
+\eqref{eq:cls} en las que $A$ se construye (y estima) a partir de un mecanismo proxy; el resto del
+trabajo razona sobre la estructura común \eqref{eq:moments}--\eqref{eq:cls}.
+
+\paragraph{Dos modos de falla.} El error de $\hat\theta$ se deteriora por dos razones
+estructuralmente distintas. \emph{Sparsity}: hay pocas observaciones por celda observable; es un
+problema de tamaño efectivo de muestra, que más datos resuelven. \emph{Identificación débil}: el
+proxy es poco informativo, de modo que $A$ está mal condicionada ($\smin(A)$ chico); es el análogo
+de un instrumento débil \citep{stockwrightyogo2002}. La distinción precisa importa: si $\smin(A)>0$,
+más datos resuelven, pero el tamaño muestral efectivo requerido escala como $1/\smin(A)^2$
+(Obs.~\ref{rem:ess}); sólo si $\smin(A)=0$ no hay identificación puntual aunque $n\to\infty$. El
+error metodológico fácil es indexar ambos modos por el mismo eje (p.\,ej.\ el número de categorías
+$K$, que mueve los dos a la vez). El núcleo de este trabajo es separarlos.
+
+\section{El escalar $\rhoh$ y su fundamento teórico}
+\label{sec:teoria}
+
+Definimos el escalar diagnóstico separando su versión \emph{poblacional} (teórica) de la
+\emph{computable} de los datos. La poblacional, sobre la que razona la teoría, es
+\begin{equation}
+  \rho_0 \;=\; \smin(A)\,\sqrt{n\,m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
+  \label{eq:rho0}
+\end{equation}
+con $A$ la mezcla verdadera y $m_0=A\theta_0$ el momento poblacional. Su contraparte observable —la
+que computa un practicante— reemplaza cada cantidad poblacional por su estimación:
+\begin{equation}
+  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\,\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
+  \label{eq:rho}
+\end{equation}
+donde $\hat A$ es la mezcla estimada (en el setting oráculo $\hat A=A$ por diseño) y $\hat m_{\min}$ el
+mínimo de las frecuencias empíricas. Como $\hat A\to A$ y $\hat m\to m_0$, $\rhoh\to\rho_0$; la
+consistencia requiere además que la celda mínima no colapse, en particular $n\,m_{\min,0}\to\infty$,
+para evitar la degeneración empírica ($\hat m_{\min}=0$) en un régimen triangular muy sparse.
+Abreviamos $\Nmin$ para el conteo de la celda más rara —poblacional ($n\,m_{\min,0}$) en $\rho_0$,
+empírico ($n\,\hat m_{\min}$) en $\rhoh$. Ambas versiones combinan el
+condicionamiento de la mezcla ($\smin$, identificación) con el conteo en la celda observable más rara
+($\Nmin$, \emph{sparsity}); la parte de identificación y la dependencia en $n$ tienen fundamento
+asintótico (Proposición~\ref{prop:main}), y el uso del conteo mínimo por celda en lugar del total $n$
+es una refinación finito-muestral (Observación~\ref{rem:Nmin}) documentada empíricamente
+(\S\ref{sec:colapso}).
+
+\paragraph{Qué se computa.} El estudio de colapso (oráculo, \S\ref{sec:colapso}) usa $\smin(A)$ y el
+mínimo \emph{poblacional} $m_{\min,0}$ —ambos disponibles por diseño—, es decir $\rho_0$; la regla
+accionable (\S\ref{sec:regla}) usa $\smin(A)$ con el mínimo \emph{empírico} $\hat m_{\min}$, y el
+estimador real (\S\ref{sec:real}, \S\ref{sec:nsw}) estima tanto $\hat A$ como $\hat m_{\min}$ (las dos
+últimas son el $\rhoh$ plug-in). Como $\hat m_{\min}\to m_{\min,0}$, las versiones coinciden
+asintóticamente; el protocolo completo (grillas, semillas, optimizador, pseudocódigo) está en los
+Apéndices \ref{app:dgp}--\ref{app:repro}. Para
+evitar la degeneración $\hat m_{\min}=0$ ante celdas observadas vacías, un practicante puede usar el
+mínimo \emph{suavizado} $\tilde m_{\min}=\min_j\tilde m_j$ con $\tilde m_j=(N_j+\tfrac12)/(n+q/2)$
+(suavizado tipo Jeffreys/Krichevsky--Trofimov \citep{krichevsky1981}; $N_j$ el conteo de la celda $j$
+y $q$ el número de celdas) y
+$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\,\tilde m_{\min}}$. No suavizamos en los experimentos
+(ninguna celda observada quedó vacía en las grillas reportadas), pero es la recomendación por defecto
+fuera de ellas.
+
+\begin{assumption}\label{a1} $A$ tiene rango columna pleno ($q\ge L$, $\smin(A)>0$): identificación
+puntual.\end{assumption}
+\begin{assumption}\label{a2} $\theta_0$ está en el interior de $\Delta$, de modo que asintóticamente
+las cotas $\theta\ge 0$ están inactivas.\end{assumption}
+
+\begin{proposition}[Escala delta y corrección sparse]
+\label{prop:main}
+Sea $Z\in\RR^{L\times(L-1)}$ una base ortonormal del espacio tangente del simplex
+$\mathcal T=\{\Delta:\bm 1^\top\Delta=0\}$. Bajo los Supuestos \ref{a1}--\ref{a2}, y mientras las
+restricciones de no negatividad estén inactivas,
+\[
+  \sqrt n\,(\hat\theta-\theta_0)\ \Rightarrow\ \mathcal N(0,\Sigma_\theta),\qquad
+  \Sigma_\theta=B\,\Sigma_m\,B^\top,\qquad B=Z\,(AZ)^{+}_W,
+\]
+donde $(AZ)^{+}_W=\big((AZ)^\top W (AZ)\big)^{-1}(AZ)^\top W$ es el inverso de mínimos cuadrados
+\emph{restringido a $\mathcal T$} y $\Sigma_m=\operatorname{diag}(m_0)-m_0 m_0^\top$. En particular,
+para $W=I$,
+\begin{equation}
+  \EE\norm{\hat\theta-\theta_0}_2^2\ \le\ \frac{1}{n\,\smin(A)^2}+o(n^{-1}),
+  \qquad
+  \mathrm{RMSE}_{TV}:=\Big\{\EE\big[\big(\tfrac12\norm{\hat\theta-\theta_0}_1\big)^2\big]\Big\}^{1/2}
+  \ \le\ \frac{\sqrt L}{2\,\smin(A)\,\sqrt n}+o(n^{-1/2}).
+  \label{eq:bound}
+\end{equation}
+Si además la masa observable mínima satisface $m_{\min}:=\min_j(m_0)_j\asymp L^{-1}$ (régimen
+sparse), entonces
+\begin{equation}
+  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\,m_{\min}}}\ =\ \frac{1}{\rho_0}.
+  \label{eq:boundrho}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Por el Supuesto \ref{a2}, para $n$ grande las cotas $\theta\ge 0$ están inactivas con probabilidad
+$\to 1$ (el evento complementario contribuye $o(n^{-1})$ a la esperanza, pues $\theta_0$ es interior y
+la masa de la cola decae exponencialmente), de modo que en ese evento $\hat\theta$ resuelve el problema
+con la \emph{única} restricción activa $\bm 1^\top\theta=1$. Escribiendo $\hat\theta=\theta_0+\Delta$ (con $\bm 1^\top\Delta=0$, pues
+$\bm 1^\top\theta_0=1$) y usando $m_0=A\theta_0$, el objetivo es
+$\tfrac12\norm{A\Delta-(\hat m-m_0)}_W^2$; es decir, $\hat\Delta$ resuelve el mínimo cuadrático
+\emph{restringido al espacio tangente} $\mathcal T$ —no el irrestricto $A^{+}_W\hat m$, que en general
+no satisface $\bm 1^\top\theta=1$ (requeriría $\bm 1_q\in\operatorname{col}(A)$). Parametrizando
+$\Delta=Zu$, el problema en $u$ es irrestricto con solución $\hat u=(AZ)^{+}_W(\hat m-m_0)$, luego
+$\hat\Delta=Z\hat u=B(\hat m-m_0)$ con $B=Z(AZ)^{+}_W$. El TLC multinomial
+$\sqrt n(\hat m-m_0)\Rightarrow\mathcal N(0,\Sigma_m)$ y el mapa lineal $B$ dan la normalidad con
+$\Sigma_\theta=B\Sigma_m B^\top$.
+
+Para $W=I$: como $\norm{AZu}\ge\smin(A)\norm{Zu}=\smin(A)\norm{u}$ para todo $u$ (pues $Z$ es
+isometría sobre $\mathcal T$), se tiene $\smin(AZ)\ge\smin(A)$ —\emph{restringir el dominio no empeora
+el menor valor singular relevante}— y por tanto $\norm{B}_{\mathrm{op}}=\smin(AZ)^{-1}\le\smin(A)^{-1}$.
+Con $B^\top B=(AZ)^{+\top}(AZ)^{+}$ (ya que $Z^\top Z=I$),
+\[
+  \EE\norm{\hat\theta-\theta_0}_2^2=\tfrac1n\operatorname{tr}(\Sigma_\theta)+o(n^{-1})
+  =\tfrac1n\operatorname{tr}\!\big(\Sigma_m\,B^\top B\big)+o(n^{-1})
+  \le \tfrac1n\,\norm{B^\top B}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)+o(n^{-1})
+  \le \tfrac{1}{n\,\smin(A)^2}+o(n^{-1}),
+\]
+donde la primera igualdad es la expansión de primer orden (con remanente $o(n^{-1})$ por la
+linealización y el evento de borde), y usamos
+$\operatorname{tr}(\Sigma_m M)\le\norm{M}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)$ para
+$\Sigma_m,M\succeq0$, $\norm{B^\top B}_{\mathrm{op}}=\smin(AZ)^{-2}\le\smin(A)^{-2}$ y
+$\operatorname{tr}(\Sigma_m)=1-\norm{m_0}_2^2\le 1$. La cota en TV sigue de
+$\tfrac12\norm{\cdot}_1\le\tfrac12\sqrt L\,\norm{\cdot}_2$. Por último, $m_{\min}\asymp L^{-1}$ da
+$\sqrt L\asymp 1/\sqrt{m_{\min}}$, luego $\sqrt L/\sqrt n=1/\sqrt{n\,m_{\min}}$ y, con $\smin(A)$, la
+cota es $1/\rho_0$.
+\end{proof}
+
+\begin{remark}[Por qué aparece $\Nmin$ (y por qué no es la varianza de la celda rara)]
+\label{rem:Nmin}
+La aparición de $\Nmin$ no debe interpretarse como que la celda rara tenga mayor varianza
+\emph{absoluta}: para una frecuencia multinomial $\mathrm{Var}(\hat m_j)=(m_0)_j(1-(m_0)_j)/n$, que de
+hecho es \emph{menor} para celdas raras. El punto es otro: la dimensión latente y el número de celdas
+observables cambian entre configuraciones, de modo que el error agregado en TV incorpora un factor
+dimensional ($\sqrt L$ en \eqref{eq:bound}). Cuando las celdas observables tienen masa mínima de orden
+$1/L$, ese factor equivale a reemplazar $n$ por el conteo efectivo de la celda más rara,
+$\Nmin=n\,m_{\min}$ \eqref{eq:boundrho}. Así $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ resume
+simultáneamente la
+fuerza de identificación y el tamaño muestral efectivo por celda. Lo documentamos empíricamente
+(\S\ref{sec:descomp}): $n$ y $m_{\min}$ entran con exponentes $-0.49\,[-0.51,-0.47]$ y
+$-0.43\,[-0.46,-0.41]$, ambos $\approx-\tfrac12$, lo que justifica combinarlos en $\Nmin$.
+\end{remark}
+
+\begin{remark}[$\rhoh$ y el tamaño muestral efectivo; débil vs.\ nula identificación]
+\label{rem:ess}
+$\rho_0^2=\smin^2(A)\,n\,m_{\min,0}$ se lee como un tamaño muestral \emph{efectivo de identificación}:
+el conteo por celda $n\,m_{\min,0}$ descontado por cuán bien la mezcla conduce la información
+latente$\to$observable; la versión observable $\rhoh$ hereda esta interpretación por plug-in. La
+distinción entre identificación \emph{débil} y \emph{nula} es central y $\rhoh$ la respeta: si $\smin(A)>0$ pero pequeño, más datos \emph{sí} resuelven —el tamaño muestral
+efectivo requerido para un error dado crece como $1/\smin(A)^2$—; pero si $\smin(A)=0$ no hay
+identificación puntual aunque $n\to\infty$. Es decir, identificación débil no significa que más
+datos no ayuden, sino que el costo (en conteo efectivo por celda) de un error dado escala como
+$1/\smin(A)^2$ y explota cuando el proxy es débil.
+\end{remark}
+
+Verificamos la Proposición numéricamente: la covarianza empírica de $\sqrt n(\hat\theta-\theta_0)$
+coincide con $\Sigma_\theta$ predicha (error relativo $\approx 13\%$, atribuible al ruido de la
+estimación de la covarianza) y la cota $\norm{\Sigma_\theta}\le\smin^{-2}$ se cumple en todos los
+regímenes probados.
+
+\section{Diseño experimental}
+\label{sec:diseno}
+
+Salvo indicación, trabajamos en el problema abstracto \eqref{eq:moments} con $A$ oráculo (aísla la
+interacción \emph{sparsity}$\times$condicionamiento sin ruido de $\hat A$) y el estimador
+\eqref{eq:cls}; los resultados de \S\ref{sec:real}--\ref{sec:general} usan los estimadores reales de
+los papers base.
+La grilla principal barre la dimensión latente $K\in\{2,3,4,5\}$ ($L=4,\dots,25$), seis tamaños
+muestrales $n\in\{500,\dots,20000\}$ y cuatro fuerzas de proxy $\delta\in\{0.40,\dots,0.85\}$
+(96 configuraciones), con $R=150$ réplicas Monte Carlo por configuración. La métrica de error es la
+distancia de variación total $\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1$;
+los funcionales lineales (probabilidades de causación) se analizan en \S\ref{sec:regla}--\ref{sec:nsw}.
+Reportamos intervalos de confianza por bootstrap en todos los números titulares.
+
+\section{Resultados}
+
+\subsection{La ley de colapso}
+\label{sec:colapso}
+
+La Figura~\ref{fig:colapso} es el resultado central: el error de las 96 configuraciones colapsa
+sobre una única curva al graficarse contra el \emph{diagnóstico oráculo} $\rho_0$ —que usa $\smin(A)$
+y el mínimo \emph{poblacional} $m_{\min,0}$, ambos disponibles por diseño—, con configuraciones de
+\emph{distinta dimensión latente} superpuestas. El ajuste log-log da pendiente $-0.987$, IC
+$[-1.04,-0.93]$ —que incluye el $-1$ sugerido por la cota sparse de la Proposición~\ref{prop:main}— y
+$R^2=0.923$ $[0.89,0.95]$. Ningún factor aislado colapsa el error (Tabla~\ref{tab:colapso}); en
+particular $n$ por sí solo da $R^2=0.63$ con pendiente $-0.49$ (una curva por $\delta$,
+Fig.~\ref{fig:nocolapso}). Es decir, $\mathrm{RMSE}\cdot\rho_0\approx\text{constante}$, con la
+pendiente $-1$ que sugiere la cota sparse
+\eqref{eq:boundrho}. Es importante que esto \emph{no} depende de información poblacional: el
+diagnóstico \emph{computable} $\rhoh$, que reemplaza $m_{\min,0}$ por el mínimo \emph{empírico}
+$\hat m_{\min}$, produce un colapso prácticamente idéntico (\S\ref{sec:robustez}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{F1_colapso.png}
+  \caption{\textbf{Ley de colapso} (setting oráculo, $\hat A=A$). El error (TV) de 96 configuraciones
+  colapsa sobre $\mathrm{RMSE}\approx c/\rho_0$ con el diagnóstico oráculo
+  $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ (mínimo poblacional); la pendiente $-0.99$ es consistente con
+  la escala sugerida por la Proposición~\ref{prop:main} en el régimen sparse. El diagnóstico
+  computable $\rhoh$ (mínimo empírico) colapsa casi idénticamente (\S\ref{sec:robustez}).
+  Configuraciones de distinta dimensión latente ($K=2..5$, $L=4..25$) caen sobre la misma curva.}
+  \label{fig:colapso}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.52\textwidth]{F2_no_colapso.png}\hfill
+  \includegraphics[width=0.46\textwidth]{F3_fase.png}
+  \caption{\textbf{Izq.:} $n$ por sí solo no colapsa el error —una curva por $\delta$.
+  \textbf{Der.:} fase-diagrama del error en el plano (sparsity $n$, identificación $\delta$).}
+  \label{fig:nocolapso}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Predictor & pendiente log-log & $R^2$ \\
+    \midrule
+    $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ \ (oráculo)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
+    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
+    $\smin(A)\sqrt{n}$           & $-0.92$ & $0.78$ \\
+    $n$ (solo)                   & $-0.49$ & $0.63$ \\
+    $\delta$ (solo)              & ---     & $0.23$ \\
+    $1/\kappa$ (solo)            & ---     & $0.15$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Colapso del error sobre cada predictor (log-log; misma grilla de 96 configuraciones,
+  $R=150$). Sólo el escalar combinado produce la ley con pendiente $\approx -1$; el diagnóstico
+  \emph{computable} $\rhoh$ (mínimo empírico) iguala al oráculo $\rho_0$ (mínimo poblacional). Otros
+  predictores aislados ($n$, $\smin$, $1/\kappa$, $\delta$) no colapsan.}
+  \label{tab:colapso}
+\end{table}
+
+\subsection{Separación cuantitativa de los dos modos}
+\label{sec:descomp}
+
+La regresión $\log(\mathrm{TV})\sim\log\smin(A)+\log\Nmin$ ($R^2=0.982$) separa las dos
+contribuciones: el exponente de \emph{sparsity} es $-0.473$ $[-0.49,-0.46]$ —consistente con el
+$-\tfrac12$ de la Proposición~\ref{prop:main}— y el de identificación es $-1.437$ $[-1.52,-1.37]$,
+\emph{super-lineal}: la
+identificación débil penaliza más de lo que predice la linealización de primer orden (la proyección
+al simplex y los términos de orden superior cerca de la frontera amplifican el error). Por eso usamos
+$\rhoh$ como \emph{diagnóstico parsimonioso} —un único número que ordena el error— y no como estimador
+estructural exacto de todos los exponentes finito-muestrales. Los dos modos entran
+multiplicativamente, justificando la forma producto de $\rhoh$. Un diagnóstico de residuos lo
+confirma (Fig.~\ref{fig:residuos}): con el $\rhoh$ teórico los residuos del ajuste aún correlacionan
+con $\delta$ ($R^2$ de residuos sobre $(K,n,\delta)=0.88$); con el exponente de identificación
+refinado, los residuos pierden toda estructura ($R^2=0.07$).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{F8_residuos.png}
+  \caption{\textbf{Diagnóstico de residuos.} Con el escalar teórico ($\smin(A)\sqrt{n\,m_{\min}}$) los
+  residuos retienen una tendencia en $\delta$ (izq.); con el exponente de identificación refinado
+  ($\smin^{1.44}$) los residuos son planos (der.) — el escalar captura la estructura dominante en las
+  familias de DGP evaluadas.}
+  \label{fig:residuos}
+\end{figure}
+
+\subsection{La ley con la matriz estimada $\hat A$ (no sólo oráculo)}
+\label{sec:real}
+
+El resultado anterior usa $A$ oráculo, lo que aísla el fenómeno pero podría tildarse de artificial.
+El caso operacionalmente relevante es el del estimador real, donde la mezcla $\hat A$ se
+\emph{estima} de los datos —el régimen en que la inestabilidad de \citet{shingaki2021joint,
+kawakami2023noncompliance} aparece. Lo evaluamos con su propio estimador (Caso 2 de Shingaki--Kuroki,
+$\hat P_x$ estimada), funcional PNS, sobre una grilla densa $(n,\delta)$ con
+$\rhoh=\smin(\hat P_x)\sqrt{n_x}$. La ley persiste y sigue siendo predictiva: $R^2=0.883$
+$[0.85,0.92]$ (vs $0.26$ de $n$ solo). El mensaje es más sólido precisamente por esta diferencia:
+\emph{en el límite ideal ($A$ conocida) la ley es casi exacta (pendiente $-0.99$); con el
+estimador real sigue ordenando el error, pero con pendiente más plana, $-0.70$ $[-0.84,-0.60]$.} La
+diferencia de exponente cuantifica el costo adicional de estimar $\hat A$ (el error de $\hat A$ se
+suma al de $\hat m$, \S\ref{sec:setup}) y no contradice la Proposición~\ref{prop:main}, que supone $A$
+fija; caracterizar el exponente bajo $\hat A$ estimada es trabajo futuro.
+
+\subsection{Generalización: otro estimador y familias de DGP}
+\label{sec:general}
+
+\paragraph{Otro estimador.} El mismo $\rhoh$ predice el error del estimador de non-compliance de
+\citet{kawakami2023noncompliance} (instrumento $Z$, tipos $u$ de outcome) con $R^2=0.625$ vs $0.036$
+de $n$ —es decir, $\rhoh$ no es específico de un estimador.
+
+\paragraph{Familias de DGP.} La pendiente $\approx -1$ se mantiene para distribuciones latentes
+$\theta_0$ estructuradas, no sólo Dirichlet: diagonal dominante (pendiente $-0.97$, $R^2=0.92$) y
+efecto causal raro ($-0.98$, $R^2=0.85$). En conjunto, el colapso aparece a través de dimensiones
+latentes, fuerzas de proxy, dos estimadores y varias familias de DGP.
+
+\subsection{El diagnóstico computable y la familia de $A$}
+\label{sec:robustez}
+
+Dos controles delimitan el alcance del diagnóstico.
+
+\paragraph{¿Población o datos? $\rho_0$ vs $\rhoh$.} El colapso central (Fig.~\ref{fig:colapso},
+Tabla~\ref{tab:colapso}) usa el diagnóstico oráculo $\rho_0$ (mínimo poblacional). Su versión
+\emph{computable} $\rhoh$ —que sólo ve los datos, con el mínimo empírico $\hat m_{\min}$— colapsa
+esencialmente igual \emph{en la misma grilla}: $R^2=0.912$ ($\rhoh$) vs $0.923$ ($\rho_0$), con
+pendientes $-0.933$ y $-0.987$ (Tabla~\ref{tab:colapso}). El ranking entre configuraciones es casi
+idéntico (Spearman $0.999$) y, a nivel de instancia, $\rhoh$ predice la confiabilidad con la
+\emph{misma} AUC que el oráculo ($0.938$ ambos, sobre esta grilla diagnóstica; el número titular de la
+regla, AUC $0.943$ en \S\ref{sec:regla}, se computa sobre la grilla completa de C2). El plug-in
+introduce un sesgo de escala leve
+(pendiente algo más plana) pero \emph{no} degrada el poder diagnóstico: el escalar de datos sirve, no
+sólo el poblacional.
+
+\paragraph{¿Una familia de $A$ demasiado especial?} La mezcla del Apéndice~\ref{app:dgp} es muy
+estructurada (celda preferida $+$ uniforme). Reevaluamos con $A$ columna-estocástica \emph{aleatoria}
+(cada columna $=\delta\cdot\mathrm{Dirichlet}+(1-\delta)\cdot$uniforme, sin celda preferida) y con
+mezclas \emph{sobreidentificadas} ($q=2L$), sobre la grilla diagnóstica
+($K\!\in\!\{2,\dots,5\}$, $n$ hasta $10^4$, $\delta\!\in\!\{0.40,\dots,0.85\}$, $R=120$; CSV congelado).
+El alcance es matizado: la ley de potencia \emph{limpia} ($\approx-1$) aparece en familias
+estructuradas y en settings sobreidentificados/informativos, pero \emph{no} es universal. Con $A$
+aleatoria \emph{just-identificada} ($q=L$) el colapso es claramente más débil ($R^2=0.69$, pendiente
+$-0.29$, lejos de $-1$); $\rhoh$ \emph{sigue ordenando mejor que $n$ solo}, pero ya no como ley de
+potencia nítida. La \emph{sobreidentificación} recupera el colapso fuerte ($q=2L$: $R^2=0.93$
+aleatoria, $0.83$ estructurada). En suma: la riqueza observacional de $A$ importa —más celdas
+informativas refuerzan $\smin(A)$ y el conteo por celda, los dos ingredientes de $\rhoh$—; el
+diagnóstico es nítido cuando la identificación es rica y, cuando no lo es, sigue siendo el mejor
+predictor disponible. Esto acota honestamente dónde la ley $-1$ es fuerte y dónde $\rhoh$ es sólo
+ordenador.
+
+\subsection{Una regla diagnóstica accionable}
+\label{sec:regla}
+
+Formalizamos la decisión a nivel de instancia (un solo dataset). Fijada una tolerancia $\tau$ sobre
+la distribución latente, decimos que un dataset es \emph{confiable} si la estimación puntual cae
+dentro de esa tolerancia en variación total,
+$\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1\le\tau$ (usamos $\tau=0.05$;
+los resultados son cualitativamente estables para $\tau\in[0.03,0.1]$). La pregunta es si un único
+escalar observable $\rhoh$ —computable sin conocer $\theta_0$— predice esa etiqueta.
+
+\paragraph{Poder discriminante.} Como score de la etiqueta binaria ``confiable'', $\rhoh$ alcanza AUC
+$=0.943$ $[0.938,0.947]$, batiendo con IC sin solape a $n$ ($0.848$), al residuo de ajuste
+$\norm{\hat A\hat\theta-\hat m}$ ($0.746$ —un buen ajuste \emph{no} garantiza confiabilidad) y a
+$1/\kappa(A)$ ($0.664$); Tabla~\ref{tab:auc}.
+
+\paragraph{Umbral y validación held-out.} El umbral $c$ de la regla \emph{``confiar si $\rhoh\ge c$''}
+se calibra maximizando el índice $J$ de Youden sobre la ROC. Para descartar sobreajuste lo validamos
+\emph{leave-one-configuration-out}: $c$ se calibra sobre todas las configuraciones $(K,n,\delta)$
+salvo una y se evalúa en la retenida. La accuracy es $0.876$ in-sample y $0.875$ held-out (promedio
+sobre configuraciones retenidas) —prácticamente idénticas, sin pérdida fuera de muestra. La regla
+generaliza así a través de dimensiones latentes ($L=K^2$), tamaños $n$ y fuerzas de proxy $\delta$.
+
+\paragraph{Transición abrupta.} Un ajuste logístico $P(\text{confiable})=\sigma(a\log\rhoh+b)$ cruza
+$0.5$ en $\rho^\ast=4.57$ $[4.48,4.65]$ con pendiente $a=4.7$ (en unidades de $\log\rhoh$): la
+confiabilidad cambia \emph{abruptamente} alrededor de $\rho^\ast$, no por degradación gradual, lo que
+hace que el umbral esté bien definido (Fig.~\ref{fig:regla}). El \emph{valor} de $c$ y de $\rho^\ast$
+depende de la familia de estimadores y de $\tau$; lo que generaliza es que \emph{existe} un umbral en
+$\rhoh$ y que es estable dentro de cada familia —para un estimador nuevo, $c$ se recalibra con una
+pasada de simulación, sin cambiar la definición de $\rhoh$.
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lc}
+    \toprule
+    Diagnóstico & AUC (confiabilidad) \\
+    \midrule
+    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
+    $n$ (tamaño muestral) & $0.848\ [0.840,0.856]$ \\
+    residuo de momentos $\norm{\hat A\hat\theta-\hat m}$ & $0.746\ [0.735,0.757]$ \\
+    $1/\kappa(A)$ & $0.664\ [0.652,0.676]$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Capacidad de cada diagnóstico para predecir, a nivel de instancia, si la estimación
+  puntual es confiable (setting oráculo, $\hat A=A$). $\rhoh$ bate a todos con IC sin solape; un buen
+  ajuste de momentos no garantiza confiabilidad.}
+  \label{tab:auc}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.52\textwidth]{F4_regla.png}\hfill
+  \includegraphics[width=0.46\textwidth]{F5_nsw.png}
+  \caption{\textbf{Izq.\ (regla C2):} probabilidad de que la estimación puntual sea confiable vs
+  $\rhoh$; la transición en $\rho^\ast$ es abrupta. \textbf{Der.\ (caso real NSW):} el diagnóstico
+  ubica al dataset NSW ($\rhoh=0.010$) en la zona donde la estimación puntual es confiable sólo
+  $\sim$6\,\% de las veces.}
+  \label{fig:regla}
+\end{figure}
+
+\subsection{Inferencia y \emph{bounds} en la zona no identificada}
+\label{sec:inferencia}
+
+¿Qué hacer cuando la regla marca ``no confiable''? Conviene distinguir dos patologías de un intervalo
+de confianza (IC) construido alrededor de la \emph{estimación puntual}. (i) \emph{Válido pero vacuo}:
+en la zona de proxy débil, el bootstrap no-paramétrico y un intervalo creíble bayesiano (posterior
+Dirichlet sobre las celdas) tienen cobertura $\approx 1$ pero longitud $\approx[0,1]$ —cubren la
+verdad sin informar, porque la no-identificación es estructural. (ii) \emph{Inválido}: el subsampling
+$m$-out-of-$n$ \citep{politisromano1999} presupone $\sqrt n$-consistencia; sin identificación fuerte
+ese supuesto falla y subcubre (cobertura $0.13$). Ningún IC puntual es, a la vez, válido \emph{e}
+informativo (Fig.~\ref{fig:inferencia}); la acción estadísticamente informativa es reportar el
+\emph{conjunto identificado}.
+
+\paragraph{\emph{Bounds} de muestra con cobertura honesta.} Para el funcional $\psi=c^\top\theta$
+definimos el par de programas lineales
+\[
+  [\hat{\underline\psi},\hat{\overline\psi}]=\Big[\min,\ \max\Big]\ c^\top\theta
+  \quad\text{s.a.}\quad \norm{A\theta-\hat m}_\infty\le\varepsilon,\ \ \theta\in\Delta.
+\]
+El radio $\varepsilon=\varepsilon(\hat m,n,\alpha)$ es la mitad-ancho de una banda $\norm{\cdot}_\infty$
+que contiene el momento \emph{poblacional} $m_0$ con probabilidad $\ge 1-\alpha$:
+$\varepsilon=z_{1-\alpha/(2q)}\,\max_j\sqrt{\hat m_j(1-\hat m_j)/n}$, con corrección de Bonferroni
+sobre las $q$ celdas observables ($\alpha=0.05$). Esta banda normal es la menos conservadora y la que
+usamos en los experimentos, pero degenera si una celda rara aparece vacía ($\hat m_j=0$); el fallback
+con garantía \emph{exacta} de muestra finita —no degenerada en el régimen sparse— es la banda de
+Hoeffding $\varepsilon_{\mathrm H}=\sqrt{\log(2q/\alpha)/(2n)}$ (Apéndice~\ref{app:cobertura}). Estos
+son \emph{bounds de muestra} (funciones de
+$\hat m,n$) con una garantía a nivel del \emph{conjunto identificado poblacional}: con probabilidad
+$\ge 1-\alpha$, $m_0$ cae en la banda y $\theta_0$ es factible para los LP, de modo que
+$\psi_0=c^\top\theta_0\in[\hat{\underline\psi},\hat{\overline\psi}]$ (prueba en el
+Apéndice~\ref{app:cobertura}). La garantía vale \emph{esté o no} el modelo puntualmente identificado; empíricamente los bounds cubren $\psi_0$ en \emph{toda}
+configuración (cobertura $1.000$) y su ancho rastrea $\rhoh$ (angostos cuando $\rhoh$ es alto,
+anchos-pero-honestos cuando es bajo). El IC de \citet{imbensmanski2004} —que apunta a cubrir un
+\emph{punto} del conjunto identificado, no el conjunto entero, interpolando el valor crítico entre
+$z_{1-\alpha}$ y $z_{1-\alpha/2}$— es $3$--$5\times$ más angosto cuando el conjunto es ancho. Esto
+cierra el ciclo: $\rhoh$ alto $\Rightarrow$ estimación puntual; $\rhoh$ bajo $\Rightarrow$
+\emph{bounds}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{F7_inferencia.png}
+  \caption{\textbf{Inferencia.} Cobertura (izq.) y longitud del IC (der.) de tres métodos en dos
+  regímenes. En la zona de proxy débil, bootstrap y bayesiano tienen cobertura $1$ pero longitud
+  $\approx 1$ (todo $[0,1]$, vacuo); el subsampling subcubre. Ningún IC es válido \emph{e}
+  informativo: hay que reportar \emph{bounds}.}
+  \label{fig:inferencia}
+\end{figure}
+
+\subsection{Aplicación a datos reales: NSW}
+\label{sec:nsw}
+
+\citet{shingaki2021joint} aplican su estimador al dataset NSW (job training; 185 tratados, 260
+control), cuyo resultado puntual es inestable. El diagnóstico computa $\rhoh_{\text{NSW}}=0.010$ y
+$\kappa(\hat P_{x_0})=2240$ (matriz casi singular: la Condición 6 del Teorema 2 está casi violada,
+como el propio paper reconoce). En simulación, las instancias con $\rhoh$ tan bajo son confiables
+sólo el $6\%$ (vs $52\%$ global, Fig.~\ref{fig:regla} der.): el diagnóstico \textbf{marca
+correctamente al NSW como no confiable} y recomienda reportar \emph{bounds}, lo que explica la
+inestabilidad de la estimación puntual.
+
+\section{Discusión y limitaciones}
+
+El aporte convierte una inestabilidad opaca y específica de cada estimador en un \emph{diagnóstico
+interpretable con una regla de decisión}. Conviene precisar qué descansa en qué: la teoría
+(Proposición~\ref{prop:main}) fundamenta la \emph{escala} delta ($\smin^{-1}n^{-1/2}$) y la
+\emph{forma} sparse del escalar ($\Nmin$); el exponente exacto de la ley de colapso y el umbral $c$ de
+la regla son \emph{empíricos/calibrados}, validados a través de dimensiones latentes, estimadores y
+familias de DGP. \emph{Limitaciones.}
+(i) El estudio principal usa $A$ oráculo; los resultados con $\hat A$ estimada (\S\ref{sec:real})
+muestran que la ley persiste con un exponente más plano —complementarios, no idénticos.
+(ii) \emph{El alcance del colapso depende de la riqueza observacional de $A$} (\S\ref{sec:robustez}):
+la ley de potencia $-1$ es \emph{más fuerte} en mezclas estructuradas o sobreidentificadas; en
+mezclas aleatorias \emph{just}-identificadas $\rhoh$ sigue ordenando el error (mejor que $n$ solo)
+pero \emph{no} produce un colapso limpio. El diagnóstico es nítido cuando la identificación es rica y
+sólo ordenador cuando es pobre.
+(iii) El intervalo de Imbens--Manski es levemente anticonservador en muestras finitas; los
+\emph{bounds} con $\varepsilon$ honesto son el fallback seguro. (iv) El umbral $c$ de la regla es
+específico de la familia de estimadores y se calibra por configuración. (v) El resultado puntual
+exacto del case study NSW no es reproducible de forma determinística —es una subdeterminación del
+método publicado (init/hiperparámetros del Lagrangiano aumentado no especificados)—, lo que es
+\emph{consistente} con que el diagnóstico ubique al NSW en la zona de identificación débil.
+
+\section{Conclusión}
+
+Un único escalar computable, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, separa los dos modos de
+falla de los
+estimadores de probabilidades conjuntas de resultados potenciales, colapsa su error finito-muestral
+sobre una ley de potencia con exponente $-1$ —consistente con la cota sparse de la
+Proposición~\ref{prop:main}; el exponente exacto es evidencia Monte Carlo—, y se destila en una regla
+accionable que un
+practicante computa sobre sus propios datos para decidir entre la estimación puntual y los
+\emph{bounds}. El colapso es \emph{nítido} en settings estructurados y sobreidentificados, y se
+mantiene predictivo —aunque menos parecido a una ley de potencia— en mezclas aleatorias
+just-identificadas (\S\ref{sec:robustez}): el diagnóstico ordena el error siempre, y produce la ley
+$-1$ limpia cuando la identificación es rica. Así como el estadístico $F$ de primera etapa volvió
+rutinario el chequeo de instrumentos débiles, $\rhoh$ ofrece un diagnóstico de una línea para esta
+familia de estimadores —con la ventaja de unificar identificación y sparsity en una sola cantidad. La
+generalidad del fenómeno (dos estimadores, varias dimensiones latentes y familias de DGP) sugiere que
+la ley de colapso podría valer para otros estimadores de momentos sobre modelos singulares;
+caracterizar su alcance es trabajo futuro.
+
+\appendix
+
+\section{Prueba de cobertura de los \emph{bounds} de muestra}
+\label{app:cobertura}
+
+Formalizamos la garantía enunciada en \S\ref{sec:inferencia}. Sea $\psi_0=c^\top\theta_0$ con
+$m_0=A\theta_0$ y $\theta_0\in\Delta$. Fijado $\alpha\in(0,1)$, se observa $\hat m=\hat m_n$
+(frecuencias multinomiales de las $q$ celdas a partir de $n$ unidades i.i.d.), se elige un radio
+$\varepsilon>0$ y se definen los \emph{bounds} de muestra
+\[
+  \hat{\underline\psi}=\min_{\theta}\,c^\top\theta,\quad
+  \hat{\overline\psi}=\max_{\theta}\,c^\top\theta
+  \qquad\text{s.a.}\qquad \norm{A\theta-\hat m}_\infty\le\varepsilon,\ \ \theta\in\Delta.
+\]
+El argumento se separa en una parte \emph{geométrica}, válida para cualquier $\varepsilon$, y una
+parte \emph{probabilística} que sólo depende del evento de banda
+$E=\{\norm{m_0-\hat m}_\infty\le\varepsilon\}$.
+
+\begin{lemma}[Cobertura condicional al evento de banda]
+\label{lem:geom}
+Para cualquier $\varepsilon>0$, $\ E\subseteq\{\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}]\}$.
+En consecuencia $\PP(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}])\ge\PP(E)$. No se usa
+ninguna condición de rango sobre $A$: vale \emph{esté o no} el modelo puntualmente identificado.
+\end{lemma}
+
+\begin{proof}
+\emph{Factibilidad de $\theta_0$ en $E$:} usando $A\theta_0=m_0$, en $E$ se tiene
+$\norm{A\theta_0-\hat m}_\infty=\norm{m_0-\hat m}_\infty\le\varepsilon$, y $\theta_0\in\Delta$; luego
+$\theta_0$ está en el conjunto factible de ambos LP. \emph{Inclusión:} como el mínimo (resp.\ máximo)
+de $c^\top\theta$ se toma sobre un conjunto factible que contiene a $\theta_0$,
+$\hat{\underline\psi}\le c^\top\theta_0=\psi_0\le\hat{\overline\psi}$ en $E$.
+\end{proof}
+
+Resta acotar $\PP(E)$. Ofrecemos dos radios; el evento de banda $E$ es por celdas, así que basta una
+cota de cola por celda más Bonferroni sobre las $q$ celdas.
+
+\begin{lemma}[Banda de Hoeffding: garantía finito-muestral y no degenerada]
+\label{lem:hoeffding}
+Sea $\displaystyle\varepsilon_{\mathrm{H}}=\sqrt{\tfrac{1}{2n}\log(2q/\alpha)}$. Entonces, para todo
+$n\ge 1$, $\ \PP(E)\ge 1-\alpha$, y por el Lema~\ref{lem:geom},
+$\PP(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}])\ge 1-\alpha$ \emph{exactamente} en muestra
+finita.
+\end{lemma}
+
+\begin{proof}
+Cada $\hat m_j=\tfrac1n\sum_{i=1}^n \mathbf 1\{\text{unidad }i\text{ en celda }j\}$ es media de
+variables i.i.d.\ en $[0,1]$; por la desigualdad de Hoeffding,
+$\PP(|\hat m_j-m_{0,j}|\ge \varepsilon_{\mathrm{H}})\le 2\exp(-2n\varepsilon_{\mathrm{H}}^2)=
+2\exp(-\log(2q/\alpha))=\alpha/q$. Bonferroni sobre las $q$ celdas da
+$\PP(\norm{m_0-\hat m}_\infty>\varepsilon_{\mathrm{H}})\le\alpha$, esto es $\PP(E)\ge 1-\alpha$. Nótese
+que $\varepsilon_{\mathrm{H}}>0$ siempre, también cuando hay celdas observadas vacías.
+\end{proof}
+
+\begin{lemma}[Banda normal Bonferroni: garantía asintótica, menos conservadora]
+\label{lem:normal}
+Sea $\displaystyle\varepsilon_{\mathrm{N}}=z_{1-\alpha/(2q)}\max_{1\le j\le q}\hat s_j$ con
+$\hat s_j=\sqrt{\hat m_j(1-\hat m_j)/n}$. Si $\min_j m_{0,j}>0$ está fijo, entonces
+$\liminf_{n\to\infty}\PP(E)\ge 1-\alpha$, y por el Lema~\ref{lem:geom} la cobertura es asintóticamente
+$\ge 1-\alpha$.
+\end{lemma}
+
+\begin{proof}
+Por el TLC, $\sqrt n(\hat m_j-m_{0,j})\Rightarrow\mathcal N(0,m_{0,j}(1-m_{0,j}))$ y $\hat s_j$ es
+consistente para su desviación estándar; el evento por-celda
+$\{\forall j:\ |\hat m_j-m_{0,j}|\le z_{1-\alpha/(2q)}\hat s_j\}$ tiene probabilidad límite
+$\ge 1-q\cdot\tfrac{\alpha}{q}=1-\alpha$ por Bonferroni, y está contenido en $E$ porque
+$\varepsilon_{\mathrm N}=z_{1-\alpha/(2q)}\max_j\hat s_j\ge z_{1-\alpha/(2q)}\hat s_j$.
+\end{proof}
+
+\begin{remark}[Cuál usar]
+\label{rem:cualbanda}
+La banda normal $\varepsilon_{\mathrm{N}}$ es \emph{menos conservadora} (más angosta) y la usamos en
+los experimentos; pero su garantía es asintótica y \emph{degenera} si una celda rara aparece vacía
+($\hat m_j=0\Rightarrow\hat s_j=0$), justo en el régimen sparse que motiva el paper. La banda de
+Hoeffding $\varepsilon_{\mathrm{H}}$ es el fallback principal con garantía \emph{exacta} de muestra
+finita y nunca degenera; los intervalos binomiales por-celda de Clopper--Pearson dan una banda
+intermedia, también exacta. En todos los casos la cobertura es conservadora —radio escalar único vía
+$\max_j$, Bonferroni holgado bajo dependencia, conjunto factible mayor que $\{\theta_0\}$—; el
+intervalo de \citet{imbensmanski2004} recupera parte de ese exceso al apuntar a un \emph{punto} del
+conjunto identificado.
+\end{remark}
+
+\section{Procesos generadores de datos y construcción de $A$}
+\label{app:dgp}
+
+\paragraph{Mezcla genérica (setting oráculo).} Para $L=K^2$ tipos latentes y $q$ celdas observables
+(por defecto $q=L$), la mezcla columna-estocástica $A\in\RR^{q\times L}$ asigna a cada tipo $\ell$ una
+celda \emph{preferida} $\mathrm{pref}(\ell)=\ell \bmod q$ con masa $\delta$ y reparte el resto
+uniformemente:
+\[
+  A_{j\ell}=\begin{cases}\delta, & j=\mathrm{pref}(\ell),\\[2pt] \dfrac{1-\delta}{q-1}, & j\neq\mathrm{pref}(\ell),\end{cases}
+  \qquad \delta\in(0,1].
+\]
+El parámetro $\delta$ es la \emph{fuerza del proxy}: $\delta\to1$ da columnas casi disjuntas
+($A$ bien condicionada, identificación fuerte); $\delta\to 1/q$ las vuelve casi uniformes
+($\smin(A)\to0$, identificación débil). Cada columna suma $1$ por construcción. Este es el setting
+\emph{oráculo}: $A$ es conocida, lo que aísla la interacción sparsity\,$\times$\,condición sin el ruido
+de estimar $\hat A$.
+
+\paragraph{Mezcla aleatoria y sobreidentificada (robustez, \S\ref{sec:robustez}).} Para descartar que
+el colapso sea un artefacto de la familia estructurada, usamos también una mezcla \emph{sin} celda
+preferida. Cada columna $\ell$ se construye independientemente como
+\[
+  A_{\cdot\ell}=\delta\,d_\ell+(1-\delta)\,\tfrac1q\bm 1_q,\qquad d_\ell\sim\mathrm{Dirichlet}(\bm 1_q),
+\]
+con $d_\ell$ un vector aleatorio en $\Delta^{q-1}$ (Dirichlet simétrica de parámetro $1$, i.e.\
+uniforme sobre el símplex de las $q$ celdas). Cada columna suma $1$ por construcción (combinación
+convexa de dos vectores de probabilidad), de modo que $A$ es columna-estocástica sin renormalización
+adicional; $\delta$ conserva su rol ($\delta\to0\Rightarrow$ columnas$\to$uniforme, $\smin(A)\to0$;
+$\delta\to1\Rightarrow$ columnas aleatorias picudas). El rango columna pleno se da con probabilidad
+$1$ para $\delta>0$ y $q\ge L$ (las columnas son independientes y absolutamente continuas); ninguna
+$A$ generada tuvo $\smin(A)<10^{-9}$ en la grilla reportada (el rango pleno se mantuvo). El caso
+\emph{sobreidentificado} fija $q=2L$ (más celdas observables que tipos). Las matrices se generan con
+el mismo generador por configuración $\texttt{default\_rng}((\texttt{seed},K,n,\lfloor100\delta\rfloor))$
+que el muestreo, sobre la grilla diagnóstica $K\in\{2,\dots,5\}$, $n$ hasta $10^4$,
+$\delta\in\{0.40,\dots,0.85\}$, $R=120$ (CSV congelado en \texttt{results/frozen/}).
+
+\paragraph{Distribución latente y muestreo.} Salvo indicación contraria, $\theta_0\sim
+\mathrm{Dirichlet}(\alpha\bm 1_L)$ con $\alpha=1$ (uniforme sobre $\Delta^{L-1}$), generada con semilla
+$\texttt{dgp\_seed}=K$ para fijar una $\theta_0$ por dimensión. El momento poblacional es $m_0=A\theta_0$.
+De cada réplica se extraen $n$ observaciones i.i.d.\ $\sim\mathrm{Multinomial}(n,m_0)$ sobre las $q$
+celdas, y $\hat m$ son las frecuencias relativas. Las familias estructuradas de
+\S\ref{sec:general} reemplazan $\theta_0$ por: diagonal dominante (masa concentrada en tipos
+$Y(1)=Y(0)$) y \emph{efecto causal raro} (masa $\ll1$ en el tipo objetivo).
+
+\paragraph{Estimadores reales.} Para \S\ref{sec:real} (Shingaki--Kuroki Caso~2) y \S\ref{sec:nsw}
+(NSW), $A$ se \emph{estima} de los datos vía el mecanismo proxy del paper base; allí $\smin$ y
+$\hat m_{\min}$ se computan sobre la $\hat A$ estimada. El estimador de non-compliance
+(\S\ref{sec:general}) usa el DGP de \citet{kawakami2023noncompliance} con instrumento $Z$ y proxy $W$.
+
+\section{Protocolo Monte Carlo}
+\label{app:protocolo}
+
+\paragraph{Grillas.} Cada configuración es una terna $(K,n,\delta)$ (o $(n,\delta)$ con estimador
+real). Los barridos titulares son:
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Experimento & Grilla & Réplicas \\
+\midrule
+Colapso (\S\ref{sec:colapso}, Fig.~\ref{fig:colapso}) & $K\!\in\!\{2,3,4,5\}$, $n\!\in\!\{0.5,1,2,5,10,20\}\!\times\!10^3$, $\delta\!\in\!\{0.40,0.55,0.70,0.85\}$ & $R=150$ \\
+Regla C2 (\S\ref{sec:regla}, Tab.~\ref{tab:auc}) & $K\!\in\!\{2,3,4,5\}$, $n\!\in\!\{0.5,1,2,5,10\}\!\times\!10^3$, $\delta\!\in\!\{0.40,0.55,0.70,0.85\}$ & $R=120$ \\
+Estimador real (\S\ref{sec:real}) & $n\!\in\!\{0.5,1,2,5,10,20\}\!\times\!10^3$, $\delta\!\in\!\{0.40,\dots,0.90\}$ & $R=150$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+El colapso barre $4\times6\times4=96$ configuraciones. La métrica de error es la variación total
+$\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1$ (estimadores abstractos) o el
+RMSE del funcional PNS (estimador real).
+
+\paragraph{Semillas y reproducibilidad.} Cada configuración usa un generador
+$\texttt{np.random.default\_rng}((\texttt{seed},K,n,\lfloor100\delta\rfloor))$, derivado
+determinísticamente de la semilla global ($\texttt{seed}=0$ por defecto), de modo que las réplicas son
+independientes entre configuraciones y reproducibles. Reportamos error estándar Monte Carlo
+$\mathrm{SE}=\hat\sigma_{\mathrm{TV}}/\sqrt R$ en cada celda, e intervalos de confianza por
+\emph{bootstrap} ($B$ remuestreos sobre las configuraciones) para todos los números titulares
+(pendientes log-log, $R^2$, AUC, $\rho^\ast$). Los CSV por experimento guardan semilla, configuración
+y versión del estimador.
+
+\paragraph{Ajustes.} La ley de colapso ajusta $\log\mathrm{TV}=\beta\log\rho+\mathrm{cte}$ por mínimos
+cuadrados (descartando $\rho\le0$); la descomposición de modos ajusta
+$\log\mathrm{TV}=\beta_1\log\smin+\beta_2\log\Nmin+\mathrm{cte}$. El umbral de la regla maximiza el
+índice $J$ de Youden y se valida \emph{leave-one-configuration-out}; el punto de ruptura ajusta una
+logística $\sigma(a\log\rho+b)$ por máxima verosimilitud (BFGS, estandarizando $\log\rho$).
+
+\section{Estimador, cómputo de $\rhoh$ y reproducibilidad}
+\label{app:repro}
+
+\paragraph{Optimizador.} El estimador de momentos \eqref{eq:cls} se resuelve como CLS sobre el simplex.
+El backend de referencia es \texttt{cvxpy} (QP convexo); para los lazos internos del \emph{bootstrap}
+se usa \texttt{scipy.optimize.minimize} con \texttt{method=SLSQP} (objetivo $\tfrac12\norm{A\theta-\hat
+m}_W^2$ con su gradiente analítico $A^\top W(A\theta-\hat m)$, cotas $\theta\in[0,1]^L$, restricción de
+igualdad $\bm1^\top\theta=1$, inicialización $\theta^{(0)}=\bm1/L$, \texttt{maxiter}$=200$,
+\texttt{ftol}$=10^{-12}$); un test verifica que ambos backends coinciden. La solución se proyecta a
+$\Delta$ (recorte a $\ge0$ y renormalización) sólo para absorber tolerancias numéricas pequeñas: el
+recorte actúa sobre componentes de orden $10^{-9}$ o menos y la renormalización divide por una suma
+$\approx1$, de modo que no altera materialmente ni la solución ni el objetivo $\tfrac12\norm{A\theta-\hat
+m}_W^2$; la suite de tests lo verifica comparando contra el QP convexo de \texttt{cvxpy} (sin
+postproceso) en casos fáciles.
+
+\paragraph{Cómputo de $\rhoh$.} Dado un dataset, el diagnóstico se computa en $O(qL\min(q,L))$ (una
+SVD de $\hat A$ más un mínimo sobre $q$ celdas):
+\begin{verbatim}
+   Entrada: A_hat (q x L), conteos N_j de las q celdas, total n
+   1.  m_hat[j] = N_j / n                        # frecuencias observables
+   2.  s = valores_singulares(A_hat)             # SVD de la mezcla
+   3.  sigma_min = s[-1]                          # menor valor singular (> 0 si id. fuerte)
+   4.  m_min = min_j m_hat[j]                     # celda observable mas rara
+   #   (opcion robusta a celdas vacias, tipo Jeffreys/KT):
+   #   m_min = min_j (N_j + 1/2) / (n + q/2)
+   5.  rho_hat = sigma_min * sqrt(n * m_min)      # diagnostico
+   Salida: rho_hat   (mayor = estimacion puntual mas confiable)
+\end{verbatim}
+En el estudio de colapso (oráculo) se sustituye $\hat m_{\min}$ por el mínimo poblacional
+$\min_j(m_0)_j$ (disponible por diseño), es decir se reporta $\rho_0$; ambos coinciden cuando
+$n\,m_{\min,0}\to\infty$.
+
+\paragraph{Reproducibilidad.} El código es un paquete Python (\texttt{estimadores\_po}, \emph{src-layout})
+con capas separadas \texttt{dgp/}, \texttt{momentos/}, \texttt{estimadores/}, \texttt{diagnostico/} y
+\texttt{experimentos/}; un invariante de diseño es que ningún estimador accede al tipo latente $T$
+(sólo a $\hat m$, $A$, $W$). Dependencias: \texttt{numpy}, \texttt{scipy}, \texttt{cvxpy},
+\texttt{pandas}, \texttt{matplotlib}. La suite de tests ($90$ casos \texttt{pytest}) cubre la
+construcción de $A$ (rango/espectro), la recuperación poblacional ($m=A\theta_0\Rightarrow\hat\theta=
+\theta_0$), el orden del vector latente y el \emph{bootstrap}; el script \texttt{reproducir.sh} regenera
+todas las figuras y tablas (con $R$ reducido para una corrida rápida; los valores titulares usan los
+$R$ de la tabla anterior).
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
