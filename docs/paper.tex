@@ -47,7 +47,7 @@ promedio, pero se degradan de forma impredecible en muestras finitas, y un pract
 cómo saber \emph{cuándo confiar} en la estimación puntual. Mostramos que esa degradación es la
 superposición de dos modos de falla —\emph{sparsity} (pocos datos por celda observable) e
 identificación débil (la matriz que mezcla tipos latentes en observables es casi singular)— que se
-combinan en un único escalar computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$ (en
+combinan en un único escalar computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$ (en
 el setting oráculo $\hat A=A$). Probamos por el
 método delta que el error escala como $\smin(A)^{-1}n^{-1/2}$, y mostramos empíricamente (i) una
 \emph{ley de colapso}: el error finito-muestral colapsa sobre $\mathrm{RMSE}\approx c/\rhoh$ con
@@ -83,7 +83,7 @@ señal para decidir \emph{cuándo confiar} en la estimación puntual. Este traba
 
 \paragraph{Contribución.} Mostramos que la inestabilidad es la superposición de \emph{dos} modos de
 falla distintos —\emph{sparsity} e identificación débil— y que se combinan en un único escalar
-computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, donde $\smin(\hat A)$ es el
+computable de los datos, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, donde $\smin(\hat A)$ es el
 menor valor singular de la mezcla estimada y $n\,\hat m_{\min}$ el conteo observado en la celda más
 rara. Nuestros
 resultados: una \textbf{ley de colapso} con exponente $-1$ motivada por la teoría
@@ -181,13 +181,13 @@ $K$, que mueve los dos a la vez). El núcleo de este trabajo es separarlos.
 Definimos el escalar diagnóstico separando su versión \emph{poblacional} (teórica) de la
 \emph{computable} de los datos. La poblacional, sobre la que razona la teoría, es
 \begin{equation}
-  \rho_0 \;=\; \smin(A)\,\sqrt{n\,m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
+  \rho_0 \;=\; \smin(A)\,\sqrt{n\cdot m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
   \label{eq:rho0}
 \end{equation}
 con $A$ la mezcla verdadera y $m_0=A\theta_0$ el momento poblacional. Su contraparte observable —la
 que computa un practicante— reemplaza cada cantidad poblacional por su estimación:
 \begin{equation}
-  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\,\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
+  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\cdot\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
   \label{eq:rho}
 \end{equation}
 donde $\hat A$ es la mezcla estimada (en el setting oráculo $\hat A=A$ por diseño) y $\hat m_{\min}$ el
@@ -213,7 +213,7 @@ evitar la degeneración $\hat m_{\min}=0$ ante celdas observadas vacías, un pra
 mínimo \emph{suavizado} $\tilde m_{\min}=\min_j\tilde m_j$ con $\tilde m_j=(N_j+\tfrac12)/(n+q/2)$
 (suavizado tipo Jeffreys/Krichevsky--Trofimov \citep{krichevsky1981}; $N_j$ el conteo de la celda $j$
 y $q$ el número de celdas) y
-$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\,\tilde m_{\min}}$. No suavizamos en los experimentos
+$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\cdot\tilde m_{\min}}$. No suavizamos en los experimentos
 (ninguna celda observada quedó vacía en las grillas reportadas), pero es la recomendación por defecto
 fuera de ellas.
 
@@ -244,7 +244,7 @@ para $W=I$,
 Si además la masa observable mínima satisface $m_{\min}:=\min_j(m_0)_j\asymp L^{-1}$ (régimen
 sparse), entonces
 \begin{equation}
-  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\,m_{\min}}}\ =\ \frac{1}{\rho_0}.
+  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\cdot m_{\min}}}\ =\ \frac{1}{\rho_0}.
   \label{eq:boundrho}
 \end{equation}
 \end{proposition}
@@ -279,7 +279,7 @@ $\operatorname{tr}(\Sigma_m M)\le\norm{M}_{\mathrm{op}}\operatorname{tr}(\Sigma_
 $\Sigma_m,M\succeq0$, $\norm{B^\top B}_{\mathrm{op}}=\smin(AZ)^{-2}\le\smin(A)^{-2}$ y
 $\operatorname{tr}(\Sigma_m)=1-\norm{m_0}_2^2\le 1$. La cota en TV sigue de
 $\tfrac12\norm{\cdot}_1\le\tfrac12\sqrt L\,\norm{\cdot}_2$. Por último, $m_{\min}\asymp L^{-1}$ da
-$\sqrt L\asymp 1/\sqrt{m_{\min}}$, luego $\sqrt L/\sqrt n=1/\sqrt{n\,m_{\min}}$ y, con $\smin(A)$, la
+$\sqrt L\asymp 1/\sqrt{m_{\min}}$, luego $\sqrt L/\sqrt n=1/\sqrt{n\cdot m_{\min}}$ y, con $\smin(A)$, la
 cota es $1/\rho_0$.
 \end{proof}
 
@@ -291,7 +291,7 @@ hecho es \emph{menor} para celdas raras. El punto es otro: la dimensión latente
 observables cambian entre configuraciones, de modo que el error agregado en TV incorpora un factor
 dimensional ($\sqrt L$ en \eqref{eq:bound}). Cuando las celdas observables tienen masa mínima de orden
 $1/L$, ese factor equivale a reemplazar $n$ por el conteo efectivo de la celda más rara,
-$\Nmin=n\,m_{\min}$ \eqref{eq:boundrho}. Así $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ resume
+$\Nmin=n\,m_{\min}$ \eqref{eq:boundrho}. Así $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ resume
 simultáneamente la
 fuerza de identificación y el tamaño muestral efectivo por celda. Lo documentamos empíricamente
 (\S\ref{sec:descomp}): $n$ y $m_{\min}$ entran con exponentes $-0.49\,[-0.51,-0.47]$ y
@@ -352,7 +352,7 @@ $\hat m_{\min}$, produce un colapso prácticamente idéntico (\S\ref{sec:robuste
   \includegraphics[width=0.62\textwidth]{F1_colapso.png}
   \caption{\textbf{Ley de colapso} (setting oráculo, $\hat A=A$). El error (TV) de 96 configuraciones
   colapsa sobre $\mathrm{RMSE}\approx c/\rho_0$ con el diagnóstico oráculo
-  $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ (mínimo poblacional); la pendiente $-0.99$ es consistente con
+  $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ (mínimo poblacional); la pendiente $-0.99$ es consistente con
   la escala sugerida por la Proposición~\ref{prop:main} en el régimen sparse. El diagnóstico
   computable $\rhoh$ (mínimo empírico) colapsa casi idénticamente (\S\ref{sec:robustez}).
   Configuraciones de distinta dimensión latente ($K=2..5$, $L=4..25$) caen sobre la misma curva.}
@@ -374,8 +374,8 @@ $\hat m_{\min}$, produce un colapso prácticamente idéntico (\S\ref{sec:robuste
     \toprule
     Predictor & pendiente log-log & $R^2$ \\
     \midrule
-    $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ \ (oráculo)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
-    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
+    $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ \ (oráculo)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
+    $\rhoh=\smin(A)\sqrt{n\cdot\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
     $\smin(A)\sqrt{n}$           & $-0.92$ & $0.78$ \\
     $n$ (solo)                   & $-0.49$ & $0.63$ \\
     $\delta$ (solo)              & ---     & $0.23$ \\
@@ -408,7 +408,7 @@ refinado, los residuos pierden toda estructura ($R^2=0.07$).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{F8_residuos.png}
-  \caption{\textbf{Diagnóstico de residuos.} Con el escalar teórico ($\smin(A)\sqrt{n\,m_{\min}}$) los
+  \caption{\textbf{Diagnóstico de residuos.} Con el escalar teórico ($\smin(A)\sqrt{n\cdot m_{\min}}$) los
   residuos retienen una tendencia en $\delta$ (izq.); con el exponente de identificación refinado
   ($\smin^{1.44}$) los residuos son planos (der.) — el escalar captura la estructura dominante en las
   familias de DGP evaluadas.}
@@ -512,7 +512,7 @@ pasada de simulación, sin cambiar la definición de $\rhoh$.
     \toprule
     Diagnóstico & AUC (confiabilidad) \\
     \midrule
-    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
+    $\rhoh=\smin(A)\sqrt{n\cdot\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
     $n$ (tamaño muestral) & $0.848\ [0.840,0.856]$ \\
     residuo de momentos $\norm{\hat A\hat\theta-\hat m}$ & $0.746\ [0.735,0.757]$ \\
     $1/\kappa(A)$ & $0.664\ [0.652,0.676]$ \\
@@ -618,7 +618,7 @@ método publicado (init/hiperparámetros del Lagrangiano aumentado no especifica
 
 \section{Conclusión}
 
-Un único escalar computable, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, separa los dos modos de
+Un único escalar computable, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, separa los dos modos de
 falla de los
 estimadores de probabilidades conjuntas de resultados potenciales, colapsa su error finito-muestral
 sobre una ley de potencia con exponente $-1$ —consistente con la cota sparse de la

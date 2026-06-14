@@ -37,7 +37,7 @@ def fig_colapso(df, ruta):
     ax.plot(xs, np.exp(p[1]) * xs ** p[0], "k--", lw=1.3,
             label=f"fit: slope={p[0]:.2f}")
     ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlabel(r"$\rho_0 = \sigma_{\min}(A)\,\sqrt{n\,m_{\min,0}}$  (oracle)")
+    ax.set_xlabel(r"$\rho_0 = \sigma_{\min}(A)\,\sqrt{n \cdot m_{\min,0}}$  (oracle)")
     ax.set_ylabel("TV$(\\hat\\theta,\\theta_0)$ (MC mean)")
     ax.set_title("Phase-diagram collapse onto $\\rho_0$")
     ax.legend(fontsize=8, frameon=False)

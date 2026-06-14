@@ -53,15 +53,17 @@ unpredictably in finite samples, leaving a practitioner with no signal for when 
 estimate. We show that this instability is the superposition of two distinct failure modes:
 \emph{sparsity} (few observations per observable cell) and \emph{weak identification} (a near-singular
 matrix mixing latent types into observables). These combine into a single data-computable scalar,
-$\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, which the delta method shows controls the error scale
-$\smin(A)^{-1}n^{-1/2}$. Empirically, $\rhoh$ collapses the finite-sample error onto a single curve,
+$\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, whose identification component is justified by the delta
+method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the rarest-cell count. Empirically,
+$\rhoh$ collapses the finite-sample error onto a single curve,
 $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent dimension, sample size, proxy
 strength and two distinct estimators---sharply in structured and overidentified settings, and more
 loosely, though still predictively, in random just-identified mixtures. It also separates the two
 modes quantitatively and yields an actionable rule: at the instance level, $\rhoh$ predicts whether a
 point estimate is reliable (AUC $0.94$) with a held-out-validated threshold. When the rule flags
-``unreliable'', point-based confidence intervals are valid but vacuous; the informative action is to
-report identified-set bounds. We illustrate the diagnostic on the real NSW dataset.}
+``unreliable'', point-based confidence intervals are either valid but vacuous, or invalid under
+strong-identification assumptions; the informative action is to report identified-set bounds. We
+illustrate the diagnostic on the real NSW dataset.}
 
 \keywords{finite-sample diagnostic, weak identification, sparsity, ill-conditioned moment estimation,
 partial identification, potential outcomes}

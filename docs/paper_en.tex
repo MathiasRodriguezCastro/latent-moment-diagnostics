@@ -54,16 +54,17 @@ unpredictably in finite samples, leaving a practitioner with no signal for when 
 estimate. We show that this instability is the superposition of two distinct failure
 modes---\emph{sparsity} (few observations per observable cell) and \emph{weak identification} (a
 near-singular matrix mixing latent types into observables)---and that they combine into a single
-data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, which the delta method shows
-controls the error scale $\smin(A)^{-1}n^{-1/2}$. Empirically, $\rhoh$ collapses the finite-sample
+data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, whose identification component is
+justified by the delta method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the
+rarest-cell count. Empirically, $\rhoh$ collapses the finite-sample
 error onto a single curve, $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent
 dimension, sample size, proxy strength and two distinct estimators---sharply in structured and
 overidentified settings, and more loosely, though still predictively, in random just-identified
 mixtures. It also separates the two modes quantitatively and yields an actionable rule: at the
 instance level, $\rhoh$ predicts whether a point estimate is reliable (AUC $0.94$) with a
 held-out-validated threshold. When the rule flags ``unreliable'', point-based confidence intervals are
-valid but vacuous; the informative action is to report identified-set bounds. We illustrate the
-diagnostic on the real NSW dataset.
+either valid but vacuous, or invalid under strong-identification assumptions; the informative action is
+to report identified-set bounds. We illustrate the diagnostic on the real NSW dataset.
 \end{abstract}
 
 \noindent\textbf{Keywords:} finite-sample diagnostic; weak identification; sparsity;
@@ -89,7 +90,7 @@ to trust} the point estimate. This paper provides that signal.
 
 \paragraph{Contribution.} We show that the instability is the superposition of \emph{two} distinct
 failure modes---\emph{sparsity} and \emph{weak identification}---and that they combine into a single
-data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, where $\smin(\hat A)$ is the
+data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, where $\smin(\hat A)$ is the
 smallest singular value of the estimated mixing matrix and $n\,\hat m_{\min}$ is the observed count in
 the rarest cell. Our results: a \textbf{collapse law} with exponent $-1$ motivated by theory
 (\S\ref{sec:teoria}, \S\ref{sec:colapso}); the \textbf{quantitative separation} of the two modes
@@ -182,13 +183,13 @@ The core of this work is to separate them.
 We define the diagnostic scalar by separating its \emph{population} (theoretical) version from the
 \emph{data-computable} one. The population version, on which the theory reasons, is
 \begin{equation}
-  \rho_0 \;=\; \smin(A)\,\sqrt{n\,m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
+  \rho_0 \;=\; \smin(A)\,\sqrt{n\cdot m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
   \label{eq:rho0}
 \end{equation}
 with $A$ the true mixing matrix and $m_0=A\theta_0$ the population moment. Its observable
 counterpart---the one a practitioner computes---replaces each population quantity by its estimate:
 \begin{equation}
-  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\,\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
+  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\cdot\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
   \label{eq:rho}
 \end{equation}
 where $\hat A$ is the estimated mixing matrix (in the oracle setting $\hat A=A$ by design) and
@@ -212,7 +213,7 @@ full protocol (grids, seeds, optimizer, pseudocode) is in Appendices
 practitioner may use the \emph{smoothed} minimum $\tilde m_{\min}=\min_j\tilde m_j$ with
 $\tilde m_j=(N_j+\tfrac12)/(n+q/2)$ (Jeffreys/Krichevsky--Trofimov smoothing
 \citep{krichevsky1981}; $N_j$ the count of cell $j$ and $q$ the number of cells) and
-$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\,\tilde m_{\min}}$. We do not smooth in the experiments
+$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\cdot\tilde m_{\min}}$. We do not smooth in the experiments
 (no observed cell was empty in the reported grids), but it is the default recommendation outside them.
 
 \begin{assumption}\label{a1} $A$ has full column rank ($q\ge L$, $\smin(A)>0$): point
@@ -242,7 +243,7 @@ for $W=I$,
 If, in addition, the minimum observable mass satisfies $m_{\min}:=\min_j(m_0)_j\asymp L^{-1}$ (sparse
 regime), then
 \begin{equation}
-  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\,m_{\min}}}\ =\ \frac{1}{\rho_0}.
+  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\cdot m_{\min}}}\ =\ \frac{1}{\rho_0}.
   \label{eq:boundrho}
 \end{equation}
 \end{proposition}
@@ -280,7 +281,7 @@ $\operatorname{tr}(\Sigma_m M)\le\norm{M}_{\mathrm{op}}\operatorname{tr}(\Sigma_
 $\Sigma_m,M\succeq0$, $\norm{B^\top B}_{\mathrm{op}}=\smin(AZ)^{-2}\le\smin(A)^{-2}$ and
 $\operatorname{tr}(\Sigma_m)=1-\norm{m_0}_2^2\le 1$. The TV bound follows from
 $\tfrac12\norm{\cdot}_1\le\tfrac12\sqrt L\,\norm{\cdot}_2$. Finally, $m_{\min}\asymp L^{-1}$ gives
-$\sqrt L\asymp 1/\sqrt{m_{\min}}$, so $\sqrt L/\sqrt n=1/\sqrt{n\,m_{\min}}$ and, together with
+$\sqrt L\asymp 1/\sqrt{m_{\min}}$, so $\sqrt L/\sqrt n=1/\sqrt{n\cdot m_{\min}}$ and, together with
 $\smin(A)$, the bound is $1/\rho_0$.
 \end{proof}
 
@@ -292,7 +293,7 @@ for a multinomial frequency $\mathrm{Var}(\hat m_j)=(m_0)_j(1-(m_0)_j)/n$, which
 observable cells change across configurations, so the aggregate TV error carries a dimensional factor
 ($\sqrt L$ in \eqref{eq:bound}). When the observable cells have minimum mass of order $1/L$, that
 factor amounts to replacing $n$ by the effective count of the rarest cell, $\Nmin=n\,m_{\min}$
-\eqref{eq:boundrho}. Thus $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ summarizes simultaneously the
+\eqref{eq:boundrho}. Thus $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ summarizes simultaneously the
 identification strength and the effective per-cell sample size. We document this empirically
 (\S\ref{sec:descomp}): $n$ and $m_{\min}$ enter with exponents $-0.49\,[-0.51,-0.47]$ and
 $-0.43\,[-0.46,-0.41]$, both $\approx-\tfrac12$, justifying combining them into $\Nmin$.
@@ -349,7 +350,7 @@ $\hat m_{\min}$, produces an essentially identical collapse (\S\ref{sec:robustez
   \includegraphics[width=0.62\textwidth]{F1_colapso.png}
   \caption{\textbf{Collapse law} (oracle setting, $\hat A=A$). The TV error of $96$ configurations
   collapses onto $\mathrm{RMSE}\approx c/\rho_0$ with the oracle diagnostic
-  $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ (population minimum); the slope $-0.99$ is consistent with the
+  $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ (population minimum); the slope $-0.99$ is consistent with the
   scale suggested by Proposition~\ref{prop:main} in the sparse regime. The computable diagnostic
   $\rhoh$ (empirical minimum) collapses almost identically (\S\ref{sec:robustez}). Configurations of
   different latent dimension ($K=2..5$, $L=4..25$) fall on the same curve.}
@@ -371,8 +372,8 @@ $\hat m_{\min}$, produces an essentially identical collapse (\S\ref{sec:robustez
     \toprule
     Predictor & log-log slope & $R^2$ \\
     \midrule
-    $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ \ (oracle)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
-    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
+    $\rho_0=\smin(A)\sqrt{n\cdot m_{\min,0}}$ \ (oracle)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
+    $\rhoh=\smin(A)\sqrt{n\cdot\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
     $\smin(A)\sqrt{n}$           & $-0.92$ & $0.78$ \\
     $n$ (alone)                  & $-0.49$ & $0.63$ \\
     $\delta$ (alone)             & ---     & $0.23$ \\
@@ -404,7 +405,7 @@ residuals lose all structure ($R^2=0.07$).
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{F8_residuos.png}
-  \caption{\textbf{Residual diagnostic.} With the theoretical scalar ($\smin(A)\sqrt{n\,m_{\min}}$) the
+  \caption{\textbf{Residual diagnostic.} With the theoretical scalar ($\smin(A)\sqrt{n\cdot m_{\min}}$) the
   residuals retain a trend in $\delta$ (left); with the refined identification exponent
   ($\smin^{1.44}$) the residuals are flat (right)---the scalar captures the dominant structure across
   the evaluated DGP families.}
@@ -504,7 +505,7 @@ definition of $\rhoh$.
     \toprule
     Diagnostic & AUC (reliability) \\
     \midrule
-    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
+    $\rhoh=\smin(A)\sqrt{n\cdot\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
     $n$ (sample size) & $0.848\ [0.840,0.856]$ \\
     moment residual $\norm{\hat A\hat\theta-\hat m}$ & $0.746\ [0.735,0.757]$ \\
     $1/\kappa(A)$ & $0.664\ [0.652,0.676]$ \\
@@ -608,7 +609,7 @@ weak-identification region.
 
 \section{Conclusion}
 
-A single computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, separates the two failure
+A single computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\cdot\hat m_{\min}}$, separates the two failure
 modes of estimators of joint probabilities of potential outcomes, collapses their finite-sample error
 onto a power law with exponent $-1$---consistent with the sparse bound of
 Proposition~\ref{prop:main}; the exact exponent is Monte Carlo evidence---and distills into an
