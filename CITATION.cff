@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it (and the accompanying paper) as below."
+title: "latent-moment-diagnostics: a finite-sample reliability diagnostic for latent moment estimators"
+abstract: >-
+  Python implementation of the scalar diagnostic rho-hat = sigma_min(A) * sqrt(n * m_min), which
+  predicts the finite-sample reliability (separating sparsity from weak identification) of estimators
+  of joint probabilities of potential outcomes. Includes the collapse-law experiments, the actionable
+  reliability rule, identified-set bounds, the NSW application, and full reproducibility (tests,
+  frozen results, one-command scripts).
+type: software
+authors:
+  - family-names: "Rodríguez Castro"
+    given-names: "Mathias"
+    affiliation: "Facultad de Ingeniería, Universidad de la República, Montevideo, Uruguay"
+    email: "mathiasr@fing.edu.uy"
+version: "1.0.0"
+date-released: "2026-06-14"
+license: MIT
+repository-code: "https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics"
+url: "https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics"
+keywords:
+  - finite-sample diagnostic
+  - weak identification
+  - sparsity
+  - ill-conditioned moment estimation
+  - partial identification
+  - potential outcomes
+# After Zenodo mints the DOI for the release, add it here (and in the paper's data-availability), e.g.:
+# doi: "10.5281/zenodo.XXXXXXX"
+preferred-citation:
+  type: article
+  title: "A finite-sample diagnostic for sparsity and weak identification in latent moment estimators"
+  authors:
+    - family-names: "Rodríguez Castro"
+      given-names: "Mathias"
+      affiliation: "Facultad de Ingeniería, Universidad de la República, Montevideo, Uruguay"
+  year: 2026
+  notes: "Manuscript submitted for publication (Statistics and Computing)."

@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "estimadores_po"
-version = "0.1.0"
-description = "Evaluación finito-muestral de estimadores de probabilidades conjuntas de resultados potenciales (M0: binario, A oráculo)"
-authors = [{ name = "Mathias Rodríguez Castro" }]
+version = "1.0.0"
+description = "Finite-sample reliability diagnostic (rho-hat) for sparsity and weak identification in latent moment estimators"
+authors = [{ name = "Mathias Rodríguez Castro", email = "mathiasr@fing.edu.uy" }]
+license = { text = "MIT" }
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.23",
@@ -18,6 +20,9 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
+
+[project.urls]
+Repository = "https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics"
 
 [tool.setuptools.packages.find]
 where = ["src"]

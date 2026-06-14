@@ -118,9 +118,20 @@ src/estimadores_po/
   core/        simplex, matriz de mezcla A (oráculo) + diagnósticos, funcionales
   dgp/         generación de datos simulados (θ0, proxy, tratamiento, Y)
   momentos/    (X,Y,C) → m̂ incondicional
-  estimadores/ plugin, CLS, AugLag, paper/shingaki2021 (placeholder)
+  estimadores/ plugin, CLS, AugLag, paper/ (Shingaki–Kuroki, Kawakami)
   inferencia/  bootstrap
   metricas/    bias/RMSE funcionales, TV, frontera, residuos, convergencia, MC-SE
-  diagnostico/ escalar ρ̂ (preliminar)
-  experimentos/ config, harness Monte Carlo, runner CLI
+  diagnostico/ escalar ρ̂ y bounds del conjunto identificado
+  experimentos/ config, harness Monte Carlo, runner CLI, estudios del paper
 ```
+
+## Cita
+
+Si usás este código, citá el repositorio (ver `CITATION.cff`) y el artículo:
+
+> M. Rodríguez Castro, *A finite-sample diagnostic for sparsity and weak identification in latent
+> moment estimators* (manuscrito enviado, 2026).
+
+## Licencia
+
+Código bajo licencia [MIT](LICENSE). El texto y las figuras del manuscrito (`docs/`) son © del autor.
