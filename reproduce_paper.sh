@@ -14,12 +14,10 @@ python3 -m estimadores_po.experimentos.experimento_bounds --R 100  # F6 (bounds)
 python3 -m estimadores_po.experimentos.inferencia_c3 --R 100 --B 60  # F7 (inferencia)
 python3 -m estimadores_po.experimentos.robustez_rho --R 120        # §6.5 (ρ0 vs ρ̂; A robusta)
 
-echo; echo "### Compilando manuscritos (EN = envío; ES = borrador) ###"
+echo; echo "### Compilando el manuscrito (EJS) ###"
 cd docs
-for p in paper_ejs paper_en; do
-  pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
-  bibtex "$p" >/dev/null
-  pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
-  pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
-done
-echo "### Listo: docs/paper_ejs.pdf (envío EJS) y docs/paper_en.pdf (preview) ###"
+pdflatex -interaction=nonstopmode -halt-on-error paper_ejs.tex >/dev/null
+bibtex paper_ejs >/dev/null
+pdflatex -interaction=nonstopmode -halt-on-error paper_ejs.tex >/dev/null
+pdflatex -interaction=nonstopmode -halt-on-error paper_ejs.tex >/dev/null
+echo "### Listo: docs/paper_ejs.pdf (envío EJS) ###"

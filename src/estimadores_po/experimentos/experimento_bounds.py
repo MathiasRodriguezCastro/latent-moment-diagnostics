@@ -94,8 +94,8 @@ def main(argv=None):
           f"ancho bounds={alta['bounds_ancho'].mean():.3f}, cobertura={alta['bounds_cobertura'].mean():.3f}")
     import os
     os.makedirs(args.dir, exist_ok=True)
-    figura_bounds(df, f"{args.dir}/F6_bounds.png")
-    print(f"Figura F6_bounds.png escrita en {args.dir}/")
+    figura_bounds(df, f"{args.dir}/F6_bounds.pdf")
+    print(f"Figura F6_bounds.pdf escrita en {args.dir}/")
     return df
 
 

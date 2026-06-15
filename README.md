@@ -31,7 +31,7 @@ Salidas esperadas: figuras en `docs/figuras/` (F1 colapso, F2/F3 no-colapso/fase
 F5 NSW, F6 bounds, F7 inferencia, F8 residuos), CSV de cada experimento en `results/`, y los CSV
 usados para los números titulares congelados en `results/frozen/` (p.ej. `robustez_rho.csv`, la
 comparación ρ0 vs ρ̂ y el colapso con `A` aleatoria/sobreidentificada). El PDF de envío queda en
-`docs/paper_ejs.pdf` (y el preview en `article` en `docs/paper_en.pdf`).
+`docs/paper_ejs.pdf`.
 
 ### Infraestructura (M0, validada)
 

@@ -102,11 +102,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     df = pd.read_csv(args.csv)
     os.makedirs(args.dir, exist_ok=True)
-    fig_colapso(df, f"{args.dir}/F1_colapso.png")
-    fig_no_colapso(df, f"{args.dir}/F2_no_colapso.png")
-    fig_fase(df, f"{args.dir}/F3_fase.png")
-    fig_residuos(df, f"{args.dir}/F8_residuos.png")
-    print(f"Figuras escritas en {args.dir}/: F1_colapso, F2_no_colapso, F3_fase, F8_residuos (.png)")
+    fig_colapso(df, f"{args.dir}/F1_colapso.pdf")
+    fig_no_colapso(df, f"{args.dir}/F2_no_colapso.pdf")
+    fig_fase(df, f"{args.dir}/F3_fase.pdf")
+    fig_residuos(df, f"{args.dir}/F8_residuos.pdf")
+    print(f"Figuras escritas en {args.dir}/: F1_colapso, F2_no_colapso, F3_fase, F8_residuos (.pdf)")
 
 
 if __name__ == "__main__":

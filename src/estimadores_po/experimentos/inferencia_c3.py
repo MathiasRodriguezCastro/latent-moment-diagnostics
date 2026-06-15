@@ -136,8 +136,8 @@ def main(argv=None):
         print(df.to_string(index=False, float_format=lambda x: f"{x:.3f}"))
     import os
     os.makedirs(args.dir, exist_ok=True)
-    figura_c3(dfs, f"{args.dir}/F7_inferencia.png")
-    print(f"\nFigura F7_inferencia.png escrita en {args.dir}/")
+    figura_c3(dfs, f"{args.dir}/F7_inferencia.pdf")
+    print(f"\nFigura F7_inferencia.pdf escrita en {args.dir}/")
 
 
 def figura_c3(dfs, ruta):

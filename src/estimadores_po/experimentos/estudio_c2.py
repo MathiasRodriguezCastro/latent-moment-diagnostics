@@ -143,8 +143,8 @@ def main(argv=None):
     print(f"Punto de ruptura (§8.2): ρ* = {pr['rho_star']:.3f} [{pr['ci'][0]:.3f}, {pr['ci'][1]:.3f}]  "
           f"pendiente logística = {pr['pendiente']:.2f} (transición abrupta ⇒ umbral bien definido)")
     os.makedirs(args.dir, exist_ok=True)
-    figura_regla(df, c, f"{args.dir}/F4_regla.png")
-    print(f"Figura F4_regla.png escrita en {args.dir}/")
+    figura_regla(df, c, f"{args.dir}/F4_regla.pdf")
+    print(f"Figura F4_regla.pdf escrita en {args.dir}/")
     return df
 
 

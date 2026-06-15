@@ -20,7 +20,7 @@ echo "### Armando el bundle ###"
 STAGE="$(mktemp -d)"
 mkdir -p "$STAGE/figuras"
 cp paper_ejs.tex paper_ejs.bbl references.bib imsart.cls imsart.sty imsart-nameyear.bst paper_ejs.pdf "$STAGE/"
-for f in $FIGS; do cp "figuras/$f.png" "$STAGE/figuras/"; done
+for f in $FIGS; do cp "figuras/$f.pdf" "$STAGE/figuras/"; done
 
 echo "### Verificando que compile SOLO desde el .bbl (sin bibtex, como EJS) ###"
 ( cd "$STAGE" && rm -f paper_ejs.pdf \

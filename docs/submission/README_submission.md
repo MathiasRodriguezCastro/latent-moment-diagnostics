@@ -2,8 +2,7 @@
 
 Target journal: **Electronic Journal of Statistics** (IMS co-sponsored). The submission manuscript is
 **`docs/paper_ejs.tex`**, written in the official IMS `imsart` class (`\documentclass[ejsv2]{imsart}`).
-It compiles to `docs/paper_ejs.pdf` (18 pp.). `docs/paper_en.tex` (standard `article` class) is kept as
-a readable preview.
+It compiles to `docs/paper_ejs.pdf` (18 pp.).
 
 ## Ready-to-upload bundle
 
@@ -16,7 +15,7 @@ it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
 ## Author info — status
 
 - **Author**: Mathias Rodríguez Castro.
-- **Affiliation**: Universidad de la República, Montevideo, Uruguay.
+- **Affiliation**: Universidad de la República, Uruguay.
 - **Corresponding-author email**: `mrodriguezcastro24@gmail.com`.
 - **ORCID**: not registered (optional; free at orcid.org — add via `\orcid{...}` in `\author` if desired).
 - **Funding**: none (`\begin{funding}` in the manuscript).
@@ -63,5 +62,4 @@ Structure already in place (per `ejs-sample.tex`): `\begin{frontmatter}` with `\
 | `cover_letter.md`          | Cover letter to the EJS editors (fill the date). |
 | `README_submission.md`     | This checklist. |
 
-The EJS manuscript is `../paper_ejs.tex` (PDF: `../paper_ejs.pdf`); the `article`-class preview is
-`../paper_en.tex`.
+The EJS manuscript is `../paper_ejs.tex` (PDF: `../paper_ejs.pdf`).

@@ -89,8 +89,8 @@ def main(argv=None):
           f"(vs {conf.mean():.0%} global).")
     print("  VEREDICTO: el diagnóstico marca al NSW como NO confiable ⇒ reportar bounds, no el punto.")
     os.makedirs(args.dir, exist_ok=True)
-    figura_nsw(rho, conf, d["rho"], f"{args.dir}/F5_nsw.png")
-    print(f"  Figura F5_nsw.png escrita en {args.dir}/")
+    figura_nsw(rho, conf, d["rho"], f"{args.dir}/F5_nsw.pdf")
+    print(f"  Figura F5_nsw.pdf escrita en {args.dir}/")
     return d
 
 
