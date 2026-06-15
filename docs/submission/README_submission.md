@@ -16,7 +16,7 @@ it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
 ## Author info — status
 
 - **Author**: Mathias Rodríguez Castro.
-- **Affiliation**: Independent researcher, Montevideo, Uruguay.
+- **Affiliation**: Universidad de la República, Montevideo, Uruguay.
 - **Corresponding-author email**: `mrodriguezcastro24@gmail.com`.
 - **ORCID**: not registered (optional; free at orcid.org — add via `\orcid{...}` in `\author` if desired).
 - **Funding**: none (`\begin{funding}` in the manuscript).
@@ -27,12 +27,12 @@ it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
 ## How to compile `paper_ejs.tex`
 
 The IMS class/style/bst files are vendored next to the manuscript (`imsart.cls`, `imsart.sty`,
-`imsart-number.bst`), so it compiles out of the box:
+`imsart-nameyear.bst`), so it compiles out of the box:
 
 ```
 cd docs
 pdflatex paper_ejs       # writes paper_ejs.pdf
-bibtex   paper_ejs       # creates paper_ejs.bbl from references.bib (imsart-number style)
+bibtex   paper_ejs       # creates paper_ejs.bbl from references.bib (imsart-nameyear style)
 pdflatex paper_ejs
 pdflatex paper_ejs
 ```
@@ -41,14 +41,14 @@ Structure already in place (per `ejs-sample.tex`): `\begin{frontmatter}` with `\
 `\begin{aug}` (author + address + `\runauthor`) / `\begin{abstract}` (200 words, within the EJS
 200-word limit) / `\begin{keyword}[class=MSC]` (Primary 62F12, 62H12; secondary 62D20) /
 `\begin{keyword}` (6 keywords); body §1–§8; `\begin{appendix}` A–D; `\begin{acks}` (competing interests
-+ data/code availability); `\begin{funding}`; `\bibliographystyle{imsart-number}`.
++ data/code availability); `\begin{funding}`; `\bibliographystyle{imsart-nameyear}`.
 
 ## Submission checklist (EJS / IMS)
 
 - [ ] Manuscript in the `imsart` class, option `ejsv2` (done: `paper_ejs.tex`).
 - [ ] Upload the compiled **PDF** and the **editable sources**: `paper_ejs.tex`, `paper_ejs.bbl`
       (EJS does not run BibTeX — submit the `.bbl`), `references.bib`, `figuras/*.png`, and
-      `imsart.cls` / `imsart.sty` / `imsart-number.bst`.
+      `imsart.cls` / `imsart.sty` / `imsart-nameyear.bst`.
 - [ ] Abstract ≤ 200 words (current: **200**) and keywords + MSC2020 codes (done).
 - [ ] Frontmatter complete: title, running head, author, affiliation (city/country), email; ORCID optional.
 - [ ] Acknowledgments (competing interests + data/code availability) and Funding sections (done).

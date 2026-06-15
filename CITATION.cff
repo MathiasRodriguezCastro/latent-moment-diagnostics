@@ -11,7 +11,7 @@ type: software
 authors:
   - family-names: "Rodríguez Castro"
     given-names: "Mathias"
-    affiliation: "Independent researcher, Montevideo, Uruguay"
+    affiliation: "Universidad de la República, Montevideo, Uruguay"
     email: "mrodriguezcastro24@gmail.com"
 version: "1.0.0"
 date-released: "2026-06-14"
@@ -32,6 +32,6 @@ preferred-citation:
   authors:
     - family-names: "Rodríguez Castro"
       given-names: "Mathias"
-      affiliation: "Independent researcher, Montevideo, Uruguay"
+      affiliation: "Universidad de la República, Montevideo, Uruguay"
   year: 2026
-  notes: "Manuscript submitted for publication (Statistics and Computing)."
+  notes: "Manuscript submitted for publication (Electronic Journal of Statistics)."

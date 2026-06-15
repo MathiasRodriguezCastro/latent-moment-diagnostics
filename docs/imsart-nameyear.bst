@@ -1,4 +1,4 @@
-%% This is file `imsart-number.bst'
+%% This is file `imsart-nameyear.bst'
 %%
 %%
 %% You are free to use this style file as you see fit, provided 
@@ -104,7 +104,7 @@ FUNCTION {output.nonnull}
          % "\newblock " write$
         }
         { output.state between.elements =
-            { ", " * write$ newline$}
+            { ", " * write$ newline$ }
             { output.state before.all =
                 'write$
                 { add.period$ " " * write$ newline$}
@@ -998,6 +998,7 @@ FUNCTION {note.presented}
  or}
  
 
+
 FUNCTION {format.url}
 { url empty$
     { "" }
@@ -1205,8 +1206,8 @@ FUNCTION {article}
 	format.title "title" output.check
 	format.journal  output 
 	format.vol 			output 
- 	format.ppages 	output
- 	new.sentence
+  	format.ppages 	output
+  	new.sentence
 	bcomment.note
   	same.end
 	end.element.type
@@ -1487,7 +1488,7 @@ FUNCTION {phdthesis}
   	format.authors output.nonnull
   	format.year output
   	format.title "title" output.check
-        insert.comma 
+        insert.comma
   	type empty$
     	{"\btype{PhD thesis}" output.nonnull}
      	{format.type output}
@@ -1553,7 +1554,7 @@ FUNCTION {sortify}
 
 %%%%% setting default options
 FUNCTION {default.option.string}
-{"sort=1,type=number"}
+{"sort=1,type=nameyear"}
 
 FUNCTION {set.default.opt}
 {default.option.string 'list.string :=}
@@ -2306,7 +2307,7 @@ FUNCTION {begin.bib}
     { preamble$ write$ newline$ }
   if$
     "\begin{thebibliography}{" number.label int.to.str$ * "}" * write$ newline$
-	"% BibTex style file: imsart-number.bst, 2017-11-03" write$ newline$
+	"% BibTex style file: imsart-nameyear.bst, 2017-11-03" write$ newline$
 	default.option.string "" =
 		'skip$
 		{ 

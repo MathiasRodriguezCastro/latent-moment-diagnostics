@@ -44,4 +44,4 @@ Thank you for your consideration.
 Sincerely,
 
 Mathias Rodríguez Castro
-Independent researcher · Montevideo, Uruguay · mrodriguezcastro24@gmail.com
+Universidad de la República · Montevideo, Uruguay · mrodriguezcastro24@gmail.com
