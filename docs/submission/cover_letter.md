@@ -1,11 +1,12 @@
-# Cover letter — Statistics and Computing
+# Cover letter — Electronic Journal of Statistics
 
 *[Date]*
 
 Dear Editors,
 
 We submit for your consideration the manuscript **"A finite-sample diagnostic for sparsity and weak
-identification in latent moment estimation"** for publication in *Statistics and Computing*.
+identification in latent moment estimation"** for publication in the *Electronic Journal of
+Statistics*.
 
 Estimators of joint probabilities of potential outcomes (e.g. Shingaki & Kuroki, 2021; Kawakami et
 al., 2023) recover causal quantities that average effects cannot, but they are notoriously unstable in
@@ -15,7 +16,7 @@ show that this instability is the superposition of two distinct, often-conflated
 mixing matrix) — and that they combine into a single, one-line, data-computable scalar
 ρ̂ = σ_min(Â)·√(n·m̂_min).
 
-We believe the paper is a good fit for *Statistics and Computing* for several reasons:
+We believe the paper is a good fit for the *Electronic Journal of Statistics* for several reasons:
 
 - **A computable diagnostic with a decision rule.** Beyond a theoretical scale (proved by the delta
   method), we provide a *collapse law* (RMSE ≈ c/ρ̂, slope ≈ −1) and an *actionable, held-out-validated

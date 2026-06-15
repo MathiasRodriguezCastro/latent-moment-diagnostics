@@ -1,54 +1,62 @@
-# Submission package — Statistics and Computing
+# Submission package — Electronic Journal of Statistics (EJS)
 
-Target journal: **Statistics and Computing** (Springer Nature). This folder collects what is needed
-to assemble the submission. The verified English manuscript is `docs/paper_en.tex` (compiles in the
-standard `article` class as a faithful preview); the Springer-template port uses
-`sn_frontmatter.tex`.
+Target journal: **Electronic Journal of Statistics** (IMS co-sponsored). The submission manuscript is
+**`docs/paper_ejs.tex`**, written in the official IMS `imsart` class (`\documentclass[ejsv2]{imsart}`).
+It compiles to `docs/paper_ejs.pdf` (18 pp.). `docs/paper_en.tex` (standard `article` class) is kept as
+a readable preview; `sn_frontmatter.tex` is the legacy Springer port (superseded — ignore for EJS).
 
 ## Author info — status
 
 - **Author**: Mathias Rodríguez Castro.
 - **Affiliation**: Independent researcher, Montevideo, Uruguay.
 - **Corresponding-author email**: `mrodriguezcastro24@gmail.com`.
-- **ORCID**: not registered (optional; free at orcid.org — add later if desired).
-- **Funding**: "The author received no specific funding for this work."
+- **ORCID**: not registered (optional; free at orcid.org — add via `\orcid{...}` in `\author` if desired).
+- **Funding**: none (`\begin{funding}` in the manuscript).
 - **Repository**: <https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics>.
-- **Zenodo DOI**: [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879) (in the
-  data-availability statement and `CITATION.cff`).
+- **Zenodo DOI**: [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879).
+  ⚠️ Re-mint a fresh version DOI from a new GitHub release that matches the submitted PDF.
 
-## Porting to the Springer template ([iicol])
+## How to compile `paper_ejs.tex`
 
-1. Get the template (ships `sn-jnl.cls` and the `sn-*.bst` styles):
-   Overleaf gallery → *"Springer Nature LaTeX Template"*, or the journal's author area.
-   `sn-jnl.cls` is **not** on CTAN, so it must be added to the project.
-2. Take `sn_frontmatter.tex` (preamble + title/abstract/keywords) and paste the **body** of
-   `paper_en.tex` after `\maketitle` (everything from `\section{Introduction}` to `\end{document}`,
-   including *Statements and Declarations* and the appendices).
-3. Set the bibliography style to a Springer `.bst` (e.g. `sn-basic` or `sn-mathphys-num`); keep
-   `\bibliography{references}`.
-4. Compile: `pdflatex → bibtex → pdflatex → pdflatex`.
+The IMS class/style/bst files are vendored next to the manuscript (`imsart.cls`, `imsart.sty`,
+`imsart-number.bst`), so it compiles out of the box:
 
-## Submission checklist (Springer)
+```
+cd docs
+pdflatex paper_ejs       # writes paper_ejs.pdf
+bibtex   paper_ejs       # creates paper_ejs.bbl from references.bib (imsart-number style)
+pdflatex paper_ejs
+pdflatex paper_ejs
+```
 
-- [ ] Manuscript in the Springer Nature template, `[iicol]`, English.
-- [ ] **Both** the compiled PDF **and** the editable sources: `*.tex`, `references.bib`,
-      `figuras/*.png`, and the `sn-jnl.cls` / `.bst` files. (Missing editable sources can prevent
-      the manuscript from being considered for review.)
-- [ ] Abstract 150–250 words (current: **203**) and 4–6 keywords (current: **6**).
-- [ ] Title page: title, author, affiliation (city/country), corresponding-author email, ORCID.
-- [ ] **Statements and Declarations**: competing interests, funding, data & code availability,
-      author contributions. (Also entered in the submission system.)
-- [ ] Data/code with a persistent identifier: **public GitHub repo + Zenodo DOI**;
-      `results/frozen/` CSVs; `run_small.sh` / `run_full.sh` / `reproduce_paper.sh`; `pyproject.toml`;
-      `pytest` suite; README with exact commands.
-- [ ] Cover letter (`cover_letter.md`) explaining the fit to *Statistics and Computing*.
+Structure already in place (per `ejs-sample.tex`): `\begin{frontmatter}` with `\title` / `\runtitle` /
+`\begin{aug}` (author + address + `\runauthor`) / `\begin{abstract}` (200 words, within the EJS
+200-word limit) / `\begin{keyword}[class=MSC]` (Primary 62F12, 62H12; secondary 62D20) /
+`\begin{keyword}` (6 keywords); body §1–§8; `\begin{appendix}` A–D; `\begin{acks}` (competing interests
++ data/code availability); `\begin{funding}`; `\bibliographystyle{imsart-number}`.
+
+## Submission checklist (EJS / IMS)
+
+- [ ] Manuscript in the `imsart` class, option `ejsv2` (done: `paper_ejs.tex`).
+- [ ] Upload the compiled **PDF** and the **editable sources**: `paper_ejs.tex`, `paper_ejs.bbl`
+      (EJS does not run BibTeX — submit the `.bbl`), `references.bib`, `figuras/*.png`, and
+      `imsart.cls` / `imsart.sty` / `imsart-number.bst`.
+- [ ] Abstract ≤ 200 words (current: **200**) and keywords + MSC2020 codes (done).
+- [ ] Frontmatter complete: title, running head, author, affiliation (city/country), email; ORCID optional.
+- [ ] Acknowledgments (competing interests + data/code availability) and Funding sections (done).
+- [ ] Reproducibility: public GitHub repo + Zenodo DOI; `results/frozen/` CSVs; `pytest` suite;
+      `run_small.sh` / `run_full.sh` / `reproduce_paper.sh`; `pyproject.toml`; README with exact commands.
+- [ ] Cover letter (`cover_letter.md`) explaining the fit to EJS.
+- [ ] Response-to-reviewers letter (`response_to_reviewers.md`) — only if EJS requests it / for a revision.
 
 ## Files here
 
 | File | Purpose |
 |------|---------|
-| `cover_letter.md`     | Cover letter to the editors (fill date/affiliation/ORCID). |
-| `sn_frontmatter.tex`  | Springer `sn-jnl` front matter to host the `paper_en.tex` body. |
-| `README_submission.md`| This checklist and porting guide. |
+| `cover_letter.md`          | Cover letter to the EJS editors (fill the date). |
+| `response_to_reviewers.md` | Item-by-item R→A→C record of the simulated review rounds (for a revision). |
+| `sn_frontmatter.tex`       | Legacy Springer `sn-jnl` front matter (superseded by `paper_ejs.tex`). |
+| `README_submission.md`     | This checklist. |
 
-The English manuscript itself is `../paper_en.tex` (PDF: `../paper_en.pdf`).
+The EJS manuscript is `../paper_ejs.tex` (PDF: `../paper_ejs.pdf`); the `article`-class preview is
+`../paper_en.tex`.

@@ -16,10 +16,10 @@ python3 -m estimadores_po.experimentos.robustez_rho --R 120        # §6.5 (ρ0 
 
 echo; echo "### Compilando manuscritos (EN = envío; ES = borrador) ###"
 cd docs
-for p in paper_en paper; do
+for p in paper_ejs paper_en paper; do
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
   bibtex "$p" >/dev/null
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
 done
-echo "### Listo: docs/paper_en.pdf (envío) y docs/paper.pdf ###"
+echo "### Listo: docs/paper_ejs.pdf (envío EJS), docs/paper_en.pdf (preview) y docs/paper.pdf ###"

@@ -1,0 +1,926 @@
+\documentclass[ejsv2]{imsart}
+
+\RequirePackage[numbers]{natbib}
+\RequirePackage[colorlinks,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{bm}
+\graphicspath{{figuras/}}
+\emergencystretch=2em
+
+\startlocaldefs
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\rhoh}{\hat\rho}
+\newcommand{\smin}{\sigma_{\min}}
+\newcommand{\Nmin}{N_{\min}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\endlocaldefs
+
+\begin{document}
+\begin{frontmatter}
+\title{A finite-sample diagnostic for sparsity and weak identification in latent moment estimation}
+\runtitle{A finite-sample diagnostic for latent moment estimation}
+
+\begin{aug}
+\author[A]{\fnms{Mathias}~\snm{Rodr\'iguez Castro}\ead[label=e1]{mrodriguezcastro24@gmail.com}}
+\address[A]{Independent researcher, Montevideo, Uruguay\printead[presep={,\ }]{e1}}
+\runauthor{M. Rodr\'iguez Castro}
+\end{aug}
+
+\begin{abstract}
+Estimators of joint probabilities of potential outcomes are more informative than an average causal
+effect, but---like many latent moment estimators on ill-conditioned problems---they degrade
+unpredictably in finite samples, leaving a practitioner with no signal for when to trust a point
+estimate. We show that this instability is the superposition of two failure modes: \emph{sparsity}
+(few observations per observable cell) and \emph{weak identification} (a near-singular matrix mixing
+latent types into observables). These combine into a single data-computable scalar,
+$\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, whose identification component is justified by the delta
+method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the rarest-cell count. Empirically,
+$\rhoh$ gives a strong one-dimensional ordering of the finite-sample error across latent dimension,
+sample size and proxy strength---an approximate $1/\rhoh$ collapse in structured and overidentified
+mixtures, weaker but still predictive in random just-identified ones, and predictive for a second
+estimator---and separates the two modes quantitatively. It yields an actionable rule: $\rhoh$ predicts
+at the instance level whether a point estimate is reliable (AUC $0.94$), with a held-out-validated
+threshold. When the rule flags ``unreliable'', point-based confidence intervals are either valid but
+vacuous or invalid under strong-identification assumptions; the informative action is to report
+identified-set bounds. We illustrate the diagnostic on the real NSW dataset.
+\end{abstract}
+
+\begin{keyword}[class=MSC]
+\kwdgroup[type=primary]{\kwd{62F12}\kwd{62H12}}
+\kwdgroup[type=secondary]{\kwd{62D20}}
+\end{keyword}
+
+\begin{keyword}
+\kwd{finite-sample diagnostic}
+\kwd{weak identification}
+\kwd{sparsity}
+\kwd{ill-conditioned moment estimation}
+\kwd{partial identification}
+\kwd{potential outcomes}
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction}
+
+Joint probabilities of potential outcomes $\pi_{ab}=\PP\{Y(1)=a,Y(0)=b\}$ are fundamental building
+blocks of causal inference: from them one obtains the probabilities of causation
+\citep{tianpearl2000}, the proportions of units benefited or harmed, and other objects that cannot be
+recovered from the marginals of $Y(1)$ and $Y(0)$ alone. Because $Y(1)$ and $Y(0)$ are never observed
+together, their joint distribution is not identified without assumptions. \citet{shingaki2021joint}
+and \citet{kawakami2023noncompliance} propose identification conditions using covariate/proxy
+information, together with estimators based on singular models and the augmented-Lagrangian method.
+
+These estimators share an unsettling empirical pattern: they work well in some regimes and become
+highly unstable in others, with many outliers when ``it is hard to judge that the identification
+conditions hold'' \citep{shingaki2021joint}. The practitioner lacks a signal for deciding \emph{when
+to trust} the point estimate. This paper provides that signal.
+
+\paragraph{Contribution.} We show that the instability is the superposition of \emph{two} distinct
+failure modes---\emph{sparsity} and \emph{weak identification}---and that they combine into a single
+data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, where $\smin(\hat A)$ is the
+smallest singular value of the estimated mixing matrix and $n\,\hat m_{\min}$ is the observed count in
+the rarest cell. Our results: an \textbf{ordering scalar} onto which the error collapses with exponent
+$\approx-1$ to first order, motivated by theory
+(\S\ref{sec:teoria}, \S\ref{sec:colapso}); the \textbf{quantitative separation} of the two modes
+(\S\ref{sec:descomp}); an \textbf{actionable rule} validated held-out (\S\ref{sec:regla});
+\textbf{generalization}---with the \emph{estimated} matrix $\hat A$ (\S\ref{sec:real}) and across
+latent dimensions and a second estimator (\S\ref{sec:general}); and robust \textbf{inference} under
+weak identification (\S\ref{sec:inferencia}), illustrated on real data (\S\ref{sec:nsw}).
+
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Potential-outcome type probabilities and probabilities of causation.}
+\citet{pearl2009} and \citet{tianpearl2000} formalized the probabilities of causation (necessity,
+sufficiency, and necessity-and-sufficiency) from the joint probabilities of potential outcomes,
+showing they are not identified without additional assumptions. To avoid strong assumptions such as
+monotonicity, \citet{shingaki2021joint} and \citet{kawakami2023noncompliance} use covariate/proxy
+information to identify the joints---and hence the probabilities of causation---in observational
+studies and in trials with imperfect compliance, reducing estimation to that of \emph{singular models}
+---where regular asymptotics fails near the boundary of the parameter space \citep{watanabe2009}---
+solved with the augmented-Lagrangian method \citep{birginmartinez2020,nocedalwright2006}. Recent
+extensions incorporate proxies in experimental studies \citep{shingaki2023proxy} and continuous or
+vector outcomes \citep{kawakami2024poc}. Our work is orthogonal: it proposes no new identification but
+takes these estimators as given and provides a \emph{finite-sample diagnostic} of their reliability.
+
+\paragraph{Bounds and partial identification.}
+When point identification is unreliable, the tradition is to report \emph{bounds}:
+\citet{balkepearl1997} for causal effects under imperfect compliance, \citet{tianpearl2000} for
+probabilities of causation, and \citet{kurokicai2011} narrower bounds using covariates. Inference on a
+partially identified parameter uses the construction of \citet{imbensmanski2004}. In our pipeline
+these bounds are the recommended action when $\rhoh$ flags non-identification (\S\ref{sec:inferencia}).
+
+\paragraph{Weak identification and ill-conditioned GMM.}
+Our estimator is a \emph{minimum-distance} estimator ($\min\norm{A\theta-\hat m}_W^2$), a case of GMM
+with moments linear in $\theta$; the weak-proxy regime ($\smin(A)\to0$) is the exact analogue of
+\emph{weak identification} in GMM and of \emph{weak instruments}
+\citep{stockwright2000,stockwrightyogo2002,andrewscheng2012}, where the moment Jacobian is nearly
+rank-deficient and inference based on asymptotic normality or the bootstrap is unreliable. There, the
+first-stage $F$ statistic (or the concentration parameter) is the standard diagnostic of
+identification strength. Our $\rhoh$ plays an analogous role---a computable scalar that quantifies
+it---but, unlike $F$, it \emph{combines identification with sparsity} ($\Nmin$), capturing both
+failure modes in a single quantity. When identification is weak, the validity-preserving response is
+\emph{identification-robust} inference---Anderson--Rubin \citep{andersonrubin1949}, the conditional
+likelihood-ratio test \citep{moreira2003}, surveyed by \citet{andrewsstocksun2019}---to which our
+identified-set bounds are closely related (\S\ref{sec:inferencia}). The inconsistency of the naive
+bootstrap at the boundary of the parameter space \citep{andrews2000boundary} and consistent
+alternatives such as subsampling \citep{politisromano1999} further motivate \S\ref{sec:inferencia}.
+
+\paragraph{Finite-sample diagnostics (vs.\ population checks).}
+Unlike checks of \emph{population} identification---ignorability and overlap
+\citep{rosenbaumrubin1983,imbensrubin2015}, or pre-tests of instrument strength---our $\rhoh$ is a
+\emph{finite-sample} diagnostic: it predicts the stability of the resulting estimator on \emph{this}
+dataset. It is akin to collinearity diagnostics based on the condition number \citep{belsley1980}, but
+$\rhoh$ goes beyond the conditioning of $A$: $1/\kappa(A)$ ignores sample size and sparsity and,
+empirically, is the worst of the diagnostics compared (Table~\ref{tab:auc}). It is thus complementary
+to population checks: even under valid population identification, a concrete instance can be
+unreliable, and $\rhoh$ detects it.
+
+\section{The moment problem and the two failure modes}
+\label{sec:setup}
+
+Let $T\in\{1,\dots,L\}$ be a latent type with distribution $\theta_0\in\Delta^{L-1}$ (the probability
+simplex). In the binary case $T=(Y(1),Y(0))$ and $L=4$; with a $K$-category outcome $L=K^2$; under
+non-compliance, $T=(D(1),D(0),Y(1),Y(0))$ and $L=16$ \citep{kawakami2023noncompliance}. A
+column-stochastic mixing matrix $A\in\RR^{q\times L}$ encodes how each type contributes to each of the
+$q$ observable cells, via the population moment relation
+\begin{equation}
+  m_0 = A\,\theta_0, \qquad m_0\in\Delta^{q-1}.
+  \label{eq:moments}
+\end{equation}
+From $n$ i.i.d.\ observations one estimates $\hat m$ (empirical frequencies), and the estimand is
+recovered by simplex-constrained moment matching,
+\begin{equation}
+  \hat\theta \in \argmin_{\theta\ge 0,\,\bm 1^\top\theta=1}\ \tfrac12\norm{A\theta-\hat m}_W^2 .
+  \label{eq:cls}
+\end{equation}
+The estimators of \citet{shingaki2021joint} and \citet{kawakami2023noncompliance} are instances of
+\eqref{eq:cls} in which $A$ is built (and estimated) from a proxy mechanism; the rest of the paper
+reasons about the common structure \eqref{eq:moments}--\eqref{eq:cls}.
+
+\paragraph{Two failure modes.} The error of $\hat\theta$ degrades for two structurally distinct
+reasons. \emph{Sparsity}: there are few observations per observable cell; this is an effective
+sample-size problem that more data resolve, and it is the regime in which the normal/$\chi^2$
+approximation for minimum-distance and goodness-of-fit statistics is known to break down in sparse
+contingency tables \citep{morris1975,koehler1986}. \emph{Weak identification}: the proxy is
+uninformative, so
+$A$ is ill-conditioned ($\smin(A)$ small); this is the analogue of a weak instrument
+\citep{stockwrightyogo2002}. The precise distinction matters: if $\smin(A)>0$, more data resolve, but
+the required effective sample size scales as $1/\smin(A)^2$ (Remark~\ref{rem:ess}); only if
+$\smin(A)=0$ is there no point identification even as $n\to\infty$. The easy methodological mistake is
+to index both modes by the same axis (e.g.\ the number of categories $K$, which moves both at once).
+The core of this work is to separate them.
+
+\section{The scalar $\rhoh$ and its theoretical basis}
+\label{sec:teoria}
+
+We define the diagnostic scalar by separating its \emph{population} (theoretical) version from the
+\emph{data-computable} one. The population version, on which the theory reasons, is
+\begin{equation}
+  \rho_0 \;=\; \smin(A)\,\sqrt{n\,m_{\min,0}}, \qquad m_{\min,0} := \min_j (m_0)_j ,
+  \label{eq:rho0}
+\end{equation}
+with $A$ the true mixing matrix and $m_0=A\theta_0$ the population moment. Its observable
+counterpart---the one a practitioner computes---replaces each population quantity by its estimate:
+\begin{equation}
+  \boxed{\ \rhoh \;=\; \smin(\hat A)\,\sqrt{n\,\hat m_{\min}}\ }, \qquad \hat m_{\min} := \min_j \hat m_j ,
+  \label{eq:rho}
+\end{equation}
+where $\hat A$ is the estimated mixing matrix (in the oracle setting $\hat A=A$ by design) and
+$\hat m_{\min}$ the smallest empirical frequency. Since $\hat A\to A$ and $\hat m\to m_0$,
+$\rhoh\to\rho_0$; consistency additionally requires that the smallest cell not collapse, namely
+$n\,m_{\min,0}\to\infty$, to avoid empirical degeneracy ($\hat m_{\min}=0$) in a very sparse triangular
+regime. We abbreviate $\Nmin$ for the rarest-cell count---population ($n\,m_{\min,0}$) in $\rho_0$,
+empirical ($n\,\hat m_{\min}$) in $\rhoh$. Both versions combine the conditioning of the mixture
+($\smin$, identification) with the count in the rarest observable cell ($\Nmin$, \emph{sparsity}). We
+are explicit about what is theorem and what is heuristic: Proposition~\ref{prop:main} secures only the
+identification-and-size scale $\smin(A)^{-1}n^{-1/2}$ (and, in a sparse triangular regime, the form
+$1/\rho_0$). The use of the \emph{minimum} per-cell count $\Nmin$ in place of the total $n$ is an
+empirically-validated heuristic (Remark~\ref{rem:Nmin}, \S\ref{sec:colapso}), not a consequence of the
+Proposition; we adopt it because it is the simplest single quantity that makes the error collapse, and
+we test rather than assume it.
+
+\paragraph{What is computed.} The collapse study (oracle, \S\ref{sec:colapso}) uses $\smin(A)$ and the
+\emph{population} minimum $m_{\min,0}$---both available by design---i.e.\ $\rho_0$; the actionable rule
+(\S\ref{sec:regla}) uses $\smin(A)$ with the \emph{empirical} minimum $\hat m_{\min}$, and the real
+estimator (\S\ref{sec:real}, \S\ref{sec:nsw}) estimates both $\hat A$ and $\hat m_{\min}$ (the last two
+are the plug-in $\rhoh$). Since $\hat m_{\min}\to m_{\min,0}$, the versions agree asymptotically; the
+full protocol (grids, seeds, optimizer, pseudocode) is in Appendices
+\ref{app:dgp}--\ref{app:repro}. To avoid the degeneracy $\hat m_{\min}=0$ under empty observed cells, a
+practitioner may use the \emph{smoothed} minimum $\tilde m_{\min}=\min_j\tilde m_j$ with
+$\tilde m_j=(N_j+\tfrac12)/(n+q/2)$ (Jeffreys/Krichevsky--Trofimov smoothing
+\citep{krichevsky1981}; $N_j$ the count of cell $j$ and $q$ the number of cells) and
+$\rhoh_{\mathrm{smooth}}=\smin(\hat A)\sqrt{n\,\tilde m_{\min}}$. We do not smooth in the experiments
+(no observed cell was empty in the reported grids), but it is the default recommendation outside them.
+
+\begin{assumption}\label{a1} $A$ has full column rank ($q\ge L$, $\smin(A)>0$): point
+identification.\end{assumption}
+\begin{assumption}\label{a2} $\theta_0$ is in the interior of $\Delta$, so that asymptotically the
+constraints $\theta\ge 0$ are inactive.\end{assumption}
+
+\begin{proposition}[Delta scale and sparse correction]
+\label{prop:main}
+Let $Z\in\RR^{L\times(L-1)}$ be an orthonormal basis of the tangent space of the simplex
+$\mathcal T=\{\Delta:\bm 1^\top\Delta=0\}$. Under Assumptions \ref{a1}--\ref{a2}, and while the
+non-negativity constraints are inactive,
+\[
+  \sqrt n\,(\hat\theta-\theta_0)\ \Rightarrow\ \mathcal N(0,\Sigma_\theta),\qquad
+  \Sigma_\theta=B\,\Sigma_m\,B^\top,\qquad B=Z\,(AZ)^{+}_W,
+\]
+where $(AZ)^{+}_W=\big((AZ)^\top W (AZ)\big)^{-1}(AZ)^\top W$ is the least-squares inverse
+\emph{restricted to $\mathcal T$} and $\Sigma_m=\operatorname{diag}(m_0)-m_0 m_0^\top$. In particular,
+for $W=I$,
+\begin{equation}
+\begin{aligned}
+  \EE\norm{\hat\theta-\theta_0}_2^2 &\ \le\ \frac{1}{n\,\smin(A)^2}+o(n^{-1}),\\[2pt]
+  \mathrm{RMSE}_{TV}:=\Big\{\EE\big[\big(\tfrac12\norm{\hat\theta-\theta_0}_1\big)^2\big]\Big\}^{1/2}
+  &\ \le\ \frac{\sqrt L}{2\,\smin(A)\,\sqrt n}+o(n^{-1/2}).
+\end{aligned}
+  \label{eq:bound}
+\end{equation}
+If, in addition, the minimum observable mass satisfies $m_{\min}:=\min_j(m_0)_j\asymp L^{-1}$ (sparse
+regime), then
+\begin{equation}
+  \mathrm{RMSE}_{TV}\ \lesssim\ \frac{1}{\smin(A)\sqrt{n\,m_{\min}}}\ =\ \frac{1}{\rho_0}.
+  \label{eq:boundrho}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By Assumption~\ref{a2}, for large $n$ the constraints $\theta\ge 0$ are inactive with probability
+$\to 1$, and the complementary event contributes $o(n^{-1})$ to the expectation in the fixed-$A$,
+interior-$\theta_0$ regime considered here: $\hat m$ concentrates in a neighborhood of $m_0$, and by
+local Lipschitz regularity of the constrained least-squares map $\hat\theta$ then lies in an interior
+neighborhood of $\theta_0$; the active-bound event has probability decaying faster than any power of
+$n$ by multinomial concentration (cf.\ the boundary analysis of \citealp{andrews2000boundary}), hence
+contributes $o(n^{-1})$. On that event
+$\hat\theta$ solves the problem with the \emph{single} active constraint $\bm 1^\top\theta=1$. Writing $\hat\theta=\theta_0+\Delta$ (with
+$\bm 1^\top\Delta=0$, since $\bm 1^\top\theta_0=1$) and using $m_0=A\theta_0$, the objective is
+$\tfrac12\norm{A\Delta-(\hat m-m_0)}_W^2$; that is, $\hat\Delta$ solves the least-squares problem
+\emph{restricted to the tangent space} $\mathcal T$---not the unrestricted $A^{+}_W\hat m$, which in
+general does not satisfy $\bm 1^\top\theta=1$ (this would require $\bm 1_q\in\operatorname{col}(A)$).
+Parametrizing $\Delta=Zu$, the problem in $u$ is unconstrained with solution
+$\hat u=(AZ)^{+}_W(\hat m-m_0)$, hence $\hat\Delta=Z\hat u=B(\hat m-m_0)$ with $B=Z(AZ)^{+}_W$. The
+multinomial CLT $\sqrt n(\hat m-m_0)\Rightarrow\mathcal N(0,\Sigma_m)$ and the linear map $B$ give
+normality with $\Sigma_\theta=B\Sigma_m B^\top$.
+
+For $W=I$: since $\norm{AZu}\ge\smin(A)\norm{Zu}=\smin(A)\norm{u}$ for all $u$ (as $Z$ is an isometry
+on $\mathcal T$), we have $\smin(AZ)\ge\smin(A)$---\emph{restricting the domain does not worsen the
+relevant smallest singular value}---and therefore
+$\norm{B}_{\mathrm{op}}=\smin(AZ)^{-1}\le\smin(A)^{-1}$. With $B^\top B=(AZ)^{+\top}(AZ)^{+}$ (since
+$Z^\top Z=I$),
+\[
+\begin{aligned}
+  \EE\norm{\hat\theta-\theta_0}_2^2
+  &=\tfrac1n\operatorname{tr}(\Sigma_\theta)+o(n^{-1})
+  =\tfrac1n\operatorname{tr}\!\big(\Sigma_m\,B^\top B\big)+o(n^{-1})\\
+  &\le \tfrac1n\,\norm{B^\top B}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)+o(n^{-1})
+  \le \tfrac{1}{n\,\smin(A)^2}+o(n^{-1}),
+\end{aligned}
+\]
+where the first equality is the first-order expansion (with $o(n^{-1})$ remainder from the
+linearization and the boundary event), and we use
+$\operatorname{tr}(\Sigma_m M)\le\norm{M}_{\mathrm{op}}\operatorname{tr}(\Sigma_m)$ for
+$\Sigma_m,M\succeq0$, $\norm{B^\top B}_{\mathrm{op}}=\smin(AZ)^{-2}\le\smin(A)^{-2}$ and
+$\operatorname{tr}(\Sigma_m)=1-\norm{m_0}_2^2\le 1$. The TV bound follows from
+$\tfrac12\norm{\cdot}_1\le\tfrac12\sqrt L\,\norm{\cdot}_2$. Finally, $m_{\min}\asymp L^{-1}$ gives
+$\sqrt L\asymp 1/\sqrt{m_{\min}}$, so $\sqrt L/\sqrt n\asymp 1/\sqrt{n\,m_{\min}}$ and, together with
+$\smin(A)$, the bound is $1/\rho_0$.
+\end{proof}
+
+\noindent We emphasize the scope: this is a local, fixed-$A$, interior-point calculation; it is not
+intended as a full nonasymptotic theory of the diagnostic, and the behavior under estimated $\hat A$ or
+near the simplex boundary is studied empirically (\S\ref{sec:real}, \S\ref{sec:descomp}).
+
+\begin{remark}[Why $\Nmin$ appears (and why it is not the rare cell's variance)]
+\label{rem:Nmin}
+The appearance of $\Nmin$ should not be read as the rare cell having larger \emph{absolute} variance:
+for a multinomial frequency $\mathrm{Var}(\hat m_j)=(m_0)_j(1-(m_0)_j)/n$, which is in fact
+\emph{smaller} for rare cells. The point is different: the latent dimension and the number of
+observable cells change across configurations, so the aggregate TV error carries a dimensional factor
+($\sqrt L$ in \eqref{eq:bound}). When the observable cells have minimum mass of order $1/L$, that
+factor amounts to replacing $n$ by the effective count of the rarest cell, $\Nmin=n\,m_{\min}$
+\eqref{eq:boundrho}. Thus $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ summarizes simultaneously the
+identification strength and the effective per-cell sample size. We document this empirically
+(\S\ref{sec:descomp}): $n$ and $m_{\min}$ enter with exponents $-0.49\,[-0.51,-0.47]$ and
+$-0.43\,[-0.46,-0.41]$, both $\approx-\tfrac12$, justifying combining them into $\Nmin$.
+\end{remark}
+
+\begin{remark}[$\rhoh$ and the effective sample size; weak vs.\ null identification]
+\label{rem:ess}
+$\rho_0^2=\smin^2(A)\,n\,m_{\min,0}$ reads as an \emph{effective identification sample size}: the
+per-cell count $n\,m_{\min,0}$ discounted by how well the mixture carries latent$\to$observable
+information; the observable version $\rhoh$ inherits this interpretation by plug-in. The distinction
+between \emph{weak} and \emph{null} identification is central and $\rhoh$ respects it: if $\smin(A)>0$
+but small, more data \emph{do} resolve---the effective sample size required for a given error grows as
+$1/\smin(A)^2$---but if $\smin(A)=0$ there is no point identification even as $n\to\infty$. That is,
+weak identification does not mean that more data do not help, but that the cost (in effective per-cell
+count) of a given error scales as $1/\smin(A)^2$ and blows up when the proxy is weak.
+\end{remark}
+
+We verify the Proposition numerically: the empirical covariance of $\sqrt n(\hat\theta-\theta_0)$
+matches the predicted $\Sigma_\theta$ (relative error $\approx 13\%$, attributable to covariance
+estimation noise) and the bound $\norm{\Sigma_\theta}\le\smin^{-2}$ holds across all tested regimes.
+
+\section{Experimental design}
+\label{sec:diseno}
+
+Unless stated otherwise, we work in the abstract problem \eqref{eq:moments} with oracle $A$ (which
+isolates the \emph{sparsity}$\times$conditioning interaction without the noise of $\hat A$) and the
+estimator \eqref{eq:cls}; the results of \S\ref{sec:real}--\ref{sec:general} use the real estimators of
+the base papers. The main grid sweeps the latent dimension $K\in\{2,3,4,5\}$ ($L=4,\dots,25$), six
+sample sizes $n\in\{500,\dots,20000\}$ and four proxy strengths $\delta\in\{0.40,\dots,0.85\}$
+($96$ configurations), with $R=150$ Monte Carlo replicates per configuration. The error metric is the
+total-variation distance $\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1$;
+linear functionals (probabilities of causation) are analyzed in \S\ref{sec:regla}--\ref{sec:nsw}. We
+report bootstrap confidence intervals for all headline numbers.
+
+\section{Results}
+
+\subsection{The collapse law}
+\label{sec:colapso}
+
+Figure~\ref{fig:colapso} is the central result: the error of the $96$ configurations collapses onto a
+single curve when plotted against the \emph{oracle diagnostic} $\rho_0$---which uses $\smin(A)$ and the
+\emph{population} minimum $m_{\min,0}$, both available by design---with configurations of \emph{different
+latent dimension} superimposed. The log-log fit gives slope $-0.987$, CI $[-1.04,-0.93]$---which
+includes the $-1$ suggested by the sparse bound of Proposition~\ref{prop:main}---and $R^2=0.923$
+$[0.89,0.95]$. No single factor collapses the error (Table~\ref{tab:colapso}); in particular $n$ alone
+gives $R^2=0.63$ with slope $-0.49$ (one curve per $\delta$, Fig.~\ref{fig:nocolapso}). That is,
+$\mathrm{RMSE}\cdot\rho_0\approx\text{const}$, with the slope $-1$ suggested by the sparse bound
+\eqref{eq:boundrho}. Crucially, this does \emph{not} rely on population information: the
+\emph{computable} diagnostic $\rhoh$, which replaces $m_{\min,0}$ by the \emph{empirical} minimum
+$\hat m_{\min}$, produces an essentially identical collapse (\S\ref{sec:robustez}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.62\textwidth]{F1_colapso.png}
+  \caption{\textbf{Collapse law} (oracle setting, $\hat A=A$). The TV error of $96$ configurations
+  collapses onto $\mathrm{RMSE}\approx c/\rho_0$ with the oracle diagnostic
+  $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ (population minimum); the slope $-0.99$ is consistent with the
+  scale suggested by Proposition~\ref{prop:main} in the sparse regime. The computable diagnostic
+  $\rhoh$ (empirical minimum) collapses almost identically (\S\ref{sec:robustez}). Configurations of
+  different latent dimension ($K=2..5$, $L=4..25$) fall on the same curve.}
+  \label{fig:colapso}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.52\textwidth]{F2_no_colapso.png}\hfill
+  \includegraphics[width=0.46\textwidth]{F3_fase.png}
+  \caption{\textbf{Left:} $n$ alone does not collapse the error---one curve per $\delta$.
+  \textbf{Right:} phase diagram of the error in the (sparsity $n$, identification $\delta$) plane.}
+  \label{fig:nocolapso}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Predictor & log-log slope & $R^2$ \\
+    \midrule
+    $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ \ (oracle)    & $\bm{-0.987}\ [-1.04,-0.93]$ & $\bm{0.923}\ [0.89,0.95]$ \\
+    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ \ (computable) & $-0.933$ & $0.912$ \\
+    $\smin(A)\sqrt{n}$           & $-0.92$ & $0.78$ \\
+    $n$ (alone)                  & $-0.49$ & $0.63$ \\
+    $\delta$ (alone)             & ---     & $0.23$ \\
+    $1/\kappa$ (alone)           & ---     & $0.15$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Error collapse on each predictor (log-log; same grid of $96$ configurations, $R=150$). Only
+  the combined scalar produces the law with slope $\approx -1$; the \emph{computable} $\rhoh$
+  (empirical minimum) matches the oracle $\rho_0$ (population minimum). Other isolated predictors
+  ($n$, $\smin$, $1/\kappa$, $\delta$) do not collapse.}
+  \label{tab:colapso}
+\end{table}
+
+\subsection{Quantitative separation of the two modes}
+\label{sec:descomp}
+
+The regression $\log(\mathrm{TV})\sim\log\smin(A)+\log\Nmin$ ($R^2=0.982$) separates the two
+contributions: the \emph{sparsity} exponent is $-0.473$ $[-0.49,-0.46]$---consistent with the
+$-\tfrac12$ of Proposition~\ref{prop:main}---and the identification exponent is $-1.437$
+$[-1.52,-1.37]$, \emph{super-linear}: weak identification penalizes more than the first-order
+linearization predicts (the projection onto the simplex and higher-order terms near the boundary
+amplify the error). We therefore use $\rhoh$ as a \emph{parsimonious diagnostic}---a single number that
+orders the error---and not as an exact structural estimator of all finite-sample exponents. The two
+modes enter multiplicatively, justifying the product form of $\rhoh$. A residual diagnostic confirms
+this (Fig.~\ref{fig:residuos}): with the theoretical $\rhoh$ the fit residuals still correlate with
+$\delta$ ($R^2$ of residuals on $(K,n,\delta)=0.88$); with the refined identification exponent the
+residuals lose all structure ($R^2=0.07$).
+
+\paragraph{Is the collapse a grid artifact?} A natural worry is that $\rhoh$ orders the error only
+because its two factors co-vary across the sweep. They do not: over the $96$ configurations the
+ingredients are nearly orthogonal, $\mathrm{corr}(\log\smin,\log\Nmin)=-0.34$ (variance-inflation
+factor $1.13$), so the $1$-D collapse is not an artifact of grid co-linearity---$\rhoh$ orders the
+error genuinely. The flip side is that, with near-orthogonal predictors, the gap between the $1$-D
+collapse slope (an $\smin$ exponent of $-0.99$) and the $2$-D refinement ($-1.44$) is a real
+misspecification of the \emph{form} of $\rhoh$, not a co-linearity artifact: it is the price of
+compressing two exponents into a single screening scalar, which is exactly why we read $\rhoh$ as a
+parsimonious diagnostic rather than a structural model of the error.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{F8_residuos.png}
+  \caption{\textbf{Residual diagnostic.} With the theoretical scalar ($\smin(A)\sqrt{n\,m_{\min}}$) the
+  residuals retain a trend in $\delta$ (left); with the refined identification exponent
+  ($\smin^{1.44}$) the residuals are flat (right)---the scalar captures the dominant structure across
+  the evaluated DGP families.}
+  \label{fig:residuos}
+\end{figure}
+
+\subsection{The law with the estimated matrix $\hat A$ (not only oracle)}
+\label{sec:real}
+
+The previous result uses oracle $A$, which isolates the phenomenon but could be deemed artificial. The
+operationally relevant case is the real estimator, where the mixture $\hat A$ is \emph{estimated} from
+data---the regime in which the instability of \citet{shingaki2021joint,kawakami2023noncompliance}
+arises. We evaluate it with their own estimator (Shingaki--Kuroki Case~2, $\hat P_x$ estimated), PNS
+functional, on a dense $(n,\delta)$ grid with $\rhoh=\smin(\hat P_x)\sqrt{n_x}$. The law persists and
+remains predictive: $R^2=0.883$ $[0.85,0.92]$ (vs $0.26$ for $n$ alone). The message is stronger
+precisely because of this difference: \emph{in the ideal limit ($A$ known) the law is nearly exact
+(slope $-0.99$); with the real estimator it still orders the error, but with a flatter slope, $-0.70$
+$[-0.84,-0.60]$.} The exponent difference quantifies the extra cost of estimating $\hat A$ (the error
+of $\hat A$ adds to that of $\hat m$, \S\ref{sec:setup}) and does not contradict
+Proposition~\ref{prop:main}, which assumes $A$ fixed; characterizing the exponent under estimated
+$\hat A$ is future work.
+
+\subsection{Generalization: another estimator and DGP families}
+\label{sec:general}
+
+\paragraph{Another estimator.} The same $\rhoh$ predicts the error of the non-compliance estimator of
+\citet{kawakami2023noncompliance} (instrument $Z$, outcome types $u$) with $R^2=0.625$ vs $0.036$ for
+$n$---that is, $\rhoh$ is not specific to one estimator.
+
+\paragraph{DGP families.} The slope $\approx -1$ holds for structured latent distributions $\theta_0$,
+not just Dirichlet: dominant diagonal (slope $-0.97$, $R^2=0.92$) and rare causal effect ($-0.98$,
+$R^2=0.85$). Overall, the collapse appears across latent dimensions, proxy strengths and several DGP
+families, and remains predictive for a second estimator.
+
+\subsection{The computable diagnostic and the family of $A$}
+\label{sec:robustez}
+
+Two controls delimit the scope of the diagnostic.
+
+\paragraph{Population or data? $\rho_0$ vs $\rhoh$.} The central collapse (Fig.~\ref{fig:colapso},
+Table~\ref{tab:colapso}) uses the oracle diagnostic $\rho_0$ (population minimum). Its \emph{computable}
+version $\rhoh$---which sees only the data, with the empirical minimum $\hat m_{\min}$---collapses
+essentially as well \emph{on the same grid}: $R^2=0.912$ ($\rhoh$) vs $0.923$ ($\rho_0$), with slopes
+$-0.933$ and $-0.987$ (Table~\ref{tab:colapso}). The ranking across configurations is nearly identical
+(Spearman $0.999$) and, at the instance level, $\rhoh$ predicts reliability with the \emph{same} AUC as
+the oracle ($0.938$ both, on this diagnostic grid; the headline rule number, AUC $0.943$ in
+\S\ref{sec:regla}, is computed on the full C2 grid). The plug-in introduces a mild scale bias (a
+slightly flatter slope) but does \emph{not} degrade the diagnostic power: the data scalar works, not
+only the population one.
+
+\paragraph{A family of $A$ too special?} The mixture of Appendix~\ref{app:dgp} is highly structured
+(preferred cell $+$ uniform). We re-evaluate with \emph{random} column-stochastic $A$ (each column
+$=\delta\cdot\mathrm{Dirichlet}+(1-\delta)\cdot$uniform, with no preferred cell) and with
+\emph{overidentified} mixtures ($q=2L$), on the diagnostic grid ($K\!\in\!\{2,\dots,5\}$, $n$ up to
+$10^4$, $\delta\!\in\!\{0.40,\dots,0.85\}$, $R=120$; frozen CSV). The scope is nuanced: the \emph{clean}
+power law ($\approx-1$) appears in structured families and in overidentified/informative settings, but
+is \emph{not} universal. With random \emph{just-identified} $A$ ($q=L$) the collapse is clearly weaker
+($R^2=0.69$, slope $-0.29$, far from $-1$); $\rhoh$ \emph{still orders better than $n$ alone}, but no
+longer as a sharp power law. \emph{Overidentification} restores the strong collapse ($q=2L$: $R^2=0.93$
+random, $0.83$ structured). In short, the observational richness of $A$ matters---more informative
+cells strengthen $\smin(A)$ and the per-cell count, the two ingredients of $\rhoh$---; the diagnostic
+is sharp when identification is rich and, when it is not, remains the best available predictor. This
+honestly bounds where the $-1$ law is strong and where $\rhoh$ is only an ordering device.
+
+\subsection{An actionable diagnostic rule}
+\label{sec:regla}
+
+We formalize the instance-level decision (a single dataset). Fixing a tolerance $\tau$ on the latent
+distribution, we call a dataset \emph{reliable} if the point estimate falls within that tolerance in
+total variation, $\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1\le\tau$ (we use
+$\tau=0.05$; results are qualitatively stable for $\tau\in[0.03,0.1]$). The question is whether a
+single observable scalar $\rhoh$---computable without knowing $\theta_0$---predicts that label.
+
+\paragraph{Discriminative power.} As a score for the binary ``reliable'' label, $\rhoh$ attains AUC
+$=0.943$ $[0.939,0.947]$, beating with non-overlapping CIs $n$ ($0.847$), the fit residual
+$\norm{\hat A\hat\theta-\hat m}$ ($0.745$---a good fit does \emph{not} guarantee reliability) and
+$1/\kappa(A)$ ($0.665$); Table~\ref{tab:auc}.
+
+\paragraph{Threshold and held-out validation.} The threshold $c$ of the rule \emph{``trust if
+$\rhoh\ge c$''} is calibrated by maximizing Youden's $J$ on the ROC. To rule out overfitting we
+validate it \emph{leave-one-configuration-out}: $c$ is calibrated on all configurations $(K,n,\delta)$
+but one and evaluated on the held-out one. On the reported grid the Youden-optimal threshold is
+$c=4.28$; accuracy is $0.877$ in-sample and $0.876$ held-out (averaged over held-out
+configurations)---practically identical, with no out-of-sample loss. The rule thus generalizes across
+latent dimensions ($L=K^2$), sample sizes $n$ and proxy strengths $\delta$.
+
+\paragraph{Sharp transition.} A logistic fit $P(\text{reliable})=\sigma(a\log\rhoh+b)$ crosses $0.5$ at
+$\rho^\ast=4.52$ $[4.45,4.59]$ with slope $a=4.7$ (in units of $\log\rhoh$): reliability changes
+\emph{abruptly} around $\rho^\ast$, not by gradual degradation, which makes the threshold well defined
+(Fig.~\ref{fig:regla}). The decision threshold $c=4.28$ (Youden-optimal) and the logistic midpoint
+$\rho^\ast=4.52$ are close but distinct---the former maximizes balanced accuracy, the latter is where
+reliability crosses one half---and we report both. The \emph{value} of $c$ and $\rho^\ast$ depends on the estimator family and on
+$\tau$; what generalizes is that a threshold in $\rhoh$ \emph{exists} and is stable within each
+family---for a new estimator, $c$ is recalibrated with one simulation pass, without changing the
+definition of $\rhoh$.
+
+\paragraph{Recalibration recipe.} Concretely, to obtain $c$ for a new estimator family: (1) build a
+small grid that spans the identification and sparsity axes (e.g.\ $3$--$4$ proxy strengths $\times$
+$4$--$5$ sample sizes $\times$ the latent dimensions of interest---a few dozen configurations
+suffice); (2) at each configuration draw $R\!\approx\!100$ Monte Carlo replicates, fit the estimator,
+and label a replicate \emph{reliable} if $\mathrm{TV}(\hat\theta,\theta_0)\le\tau$ (choose $\tau$ as the
+largest error tolerable for the target functional in the application); (3) pool the replicates and set
+$c$ by maximizing Youden's $J$ of $\rhoh$ against the reliability label, validating
+\emph{leave-one-configuration-out}. The only modeling input is a plausible family of $\theta_0$ and the
+proxy mechanism, the same ingredients the estimator already requires; the cost is one short simulation
+study, not a per-dataset tuning.
+
+\begin{table}[t]
+  \centering
+  \begin{tabular}{lc}
+    \toprule
+    Diagnostic & AUC (reliability) \\
+    \midrule
+    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.939,0.947]$ \\
+    $n$ (sample size) & $0.847\ [0.839,0.854]$ \\
+    moment residual $\norm{\hat A\hat\theta-\hat m}$ & $0.745\ [0.734,0.755]$ \\
+    $1/\kappa(A)$ & $0.665\ [0.654,0.675]$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ability of each diagnostic to predict, at the instance level, whether the point estimate is
+  reliable (oracle setting, $\hat A=A$). $\rhoh$ beats all with non-overlapping CIs; a good moment fit
+  does not guarantee reliability.}
+  \label{tab:auc}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.52\textwidth]{F4_regla.png}\hfill
+  \includegraphics[width=0.46\textwidth]{F5_nsw.png}
+  \caption{\textbf{Left (rule C2):} probability that the point estimate is reliable vs $\rhoh$; the
+  transition at $\rho^\ast$ is sharp. \textbf{Right (real NSW case):} the diagnostic places the NSW
+  dataset ($\rhoh=0.010$) in the region where the point estimate is reliable only $\sim$6\,\% of the
+  time.}
+  \label{fig:regla}
+\end{figure}
+
+\subsection{Inference and bounds under weak identification}
+\label{sec:inferencia}
+
+What to do when the rule flags ``unreliable''? It helps to distinguish two pathologies of a confidence
+interval (CI) built around the \emph{point estimate}. (i) \emph{Valid but vacuous}: in the weak-proxy
+regime, the nonparametric bootstrap and a Bayesian credible interval (Dirichlet posterior over the
+cells) have coverage $\approx 1$ but length $\approx[0,1]$---they cover the truth without informing,
+because non-identification is structural. (ii) \emph{Invalid}: $m$-out-of-$n$ subsampling
+\citep{politisromano1999} is consistent only if the subsample statistic is rescaled by the correct
+convergence rate; the default $\sqrt n$ normalization is misspecified when, under weak identification,
+the local rate is non-standard, so it undercovers (coverage $0.13$). In the regimes studied here, no
+point-based CI is simultaneously valid \emph{and} informative (Fig.~\ref{fig:inferencia}); the
+statistically informative action is to report the \emph{identified set}.
+
+\paragraph{Sample bounds with honest coverage.} For the functional $\psi=c^\top\theta$ we define the
+pair of linear programs
+\[
+  [\hat{\underline\psi},\hat{\overline\psi}]=\Big[\min,\ \max\Big]\ c^\top\theta
+  \quad\text{s.t.}\quad \norm{A\theta-\hat m}_\infty\le\varepsilon,\ \ \theta\in\Delta.
+\]
+The radius $\varepsilon=\varepsilon(\hat m,n,\alpha)$ is the half-width of an $\norm{\cdot}_\infty$ band
+that contains the \emph{population} moment $m_0$ with probability $\ge 1-\alpha$:
+$\varepsilon=z_{1-\alpha/(2q)}\,\max_j\sqrt{\hat m_j(1-\hat m_j)/n}$, with a Bonferroni correction over
+the $q$ observable cells ($\alpha=0.05$). This normal band is the least conservative and the one we use
+in the experiments, but it degenerates if a rare cell is empty ($\hat m_j=0$); the fallback with an
+\emph{exact} finite-sample guarantee---non-degenerate in the sparse regime---is the Hoeffding band
+$\varepsilon_{\mathrm H}=\sqrt{\log(2q/\alpha)/(2n)}$ (Appendix~\ref{app:cobertura}). These are
+\emph{sample bounds} (functions of $\hat m,n$) with a guarantee at the level of the \emph{population
+identified set}: with probability $\ge 1-\alpha$, $m_0$ lies in the band and $\theta_0$ is feasible for
+the LPs, so $\psi_0=c^\top\theta_0\in[\hat{\underline\psi},\hat{\overline\psi}]$ (proof in
+Appendix~\ref{app:cobertura}). The guarantee holds \emph{whether or not} the model is point identified;
+empirically the bounds cover $\psi_0$ in \emph{every} configuration (coverage $1.000$) and their width
+tracks $\rhoh$ (narrow when $\rhoh$ is high, wide-but-honest when low). The interval of
+\citet{imbensmanski2004}---which targets covering a \emph{point} of the identified set, not the whole
+set, interpolating the critical value between $z_{1-\alpha}$ and $z_{1-\alpha/2}$---is $3$--$5\times$
+narrower when the set is wide. This closes the loop: high $\rhoh\Rightarrow$ point estimate; low
+$\rhoh\Rightarrow$ bounds.
+
+\paragraph{Relation to identification-robust inference.} Reporting the identified set is one face of
+\emph{identification-robust} inference, the modern response to weak identification
+\citep{andrewsstocksun2019}: procedures whose validity does not depend on identification strength, and
+so need no pre-test---the Anderson--Rubin statistic \citep{andersonrubin1949} and the conditional
+likelihood-ratio test \citep{moreira2003} are the canonical instrumental-variables examples. Our
+bounds are exactly such an object for the linear-moment model \eqref{eq:moments}: the linear-program
+pair projects an $\norm{\cdot}_\infty$ confidence band for $m_0$ onto $\psi=c^\top\theta$, covering the
+population identified set with probability $\ge 1-\alpha$ \emph{regardless of} $\smin(A)$ and
+\emph{without} a rank condition (Appendix~\ref{app:cobertura})---an Anderson--Rubin-style inversion
+specialized to $\psi$. The complementarity is one of target: an AR/CLR interval returns a single
+calibrated confidence interval for $\psi$ under the maintained model, whereas our bounds return the
+whole identified set and use its \emph{width} as the reliability signal that $\rhoh$ predicts. The
+diagnostic is logically prior to both---it tells the practitioner which regime they are in---and is
+compatible with reporting either.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{F7_inferencia.png}
+  \caption{\textbf{Inference.} Coverage (left) and CI length (right) of three methods in two regimes.
+  In the weak-proxy regime, bootstrap and Bayesian have coverage $1$ but length $\approx 1$ (all
+  $[0,1]$, vacuous); subsampling undercovers. In these regimes no CI is both valid \emph{and}
+  informative: one must report bounds.}
+  \label{fig:inferencia}
+\end{figure}
+
+\subsection{Real-data application: NSW}
+\label{sec:nsw}
+
+\citet{shingaki2021joint} apply their estimator to the NSW dataset (job training; 185 treated, 260
+control), whose point result is unstable. The diagnostic computes $\rhoh_{\text{NSW}}=0.010$ and
+$\kappa(\hat P_{x_0})=2240$ (a nearly singular matrix: Condition 6 of Theorem 2 is nearly violated, as
+the paper itself acknowledges). In simulation, instances with such low $\rhoh$ are reliable only $6\%$
+of the time (vs $52\%$ overall, Fig.~\ref{fig:regla} right): the diagnostic \textbf{places NSW in the
+unreliable region} and recommends reporting bounds, \emph{consistent with} the instability the original
+authors observe. We frame this as internal consistency rather than out-of-sample validation: on real
+data $\theta_0$ is unknown, so there is no ground truth against which to certify the flag---the
+illustration shows that the diagnostic and the published instability point the same way, not that the
+diagnostic is ``correct'' in an absolute sense.
+
+\section{Discussion and limitations}
+
+The contribution turns an opaque, estimator-specific instability into an \emph{interpretable diagnostic
+with a decision rule}. It is worth stating what rests on what: Proposition~\ref{prop:main} grounds the
+delta \emph{scale} ($\smin^{-1}n^{-1/2}$) and, in the sparse triangular regime, the form $1/\rho_0$;
+the \emph{general} use of $\Nmin$ as the operative count, the exact collapse exponent, and the rule
+threshold $c$ are \emph{empirical/calibrated} (\S\ref{sec:teoria}, \S\ref{sec:colapso}), validated
+across latent dimensions, estimators and DGP families.
+\emph{Limitations.}
+(i) The main study uses oracle $A$; the results with estimated $\hat A$ (\S\ref{sec:real}) show the law
+persists with a flatter exponent---complementary, not identical.
+(ii) \emph{The scope of the collapse depends on the observational richness of $A$}
+(\S\ref{sec:robustez}): the $-1$ power law is \emph{stronger} in structured or overidentified mixtures;
+in random \emph{just}-identified mixtures $\rhoh$ still orders the error (better than $n$ alone) but
+does \emph{not} produce a clean collapse. The diagnostic is sharp when identification is rich and only
+an ordering device when it is poor.
+(iii) The Imbens--Manski interval is mildly anticonservative in finite samples; the bounds with honest
+$\varepsilon$ are the safe fallback. (iv) The rule threshold $c$ is specific to the estimator family and
+tolerance $\tau$, and should be calibrated on a representative simulation grid. (v) We could not
+deterministically reproduce the exact point result of
+the NSW case study from the published description---an underdetermination of the published method
+(unspecified initialization/hyperparameters of the augmented Lagrangian)---which is \emph{consistent}
+with the diagnostic placing NSW in the weak-identification region.
+(vi) The point-vs-bounds workflow is a two-stage, data-dependent procedure (test $\rhoh$, then choose
+the report); like any pre-test it carries a selection cost on the final object's coverage. We mitigate
+this by making the second-stage report \emph{honest in either branch}---the identified-set bounds cover
+$\psi_0$ with probability $\ge 1-\alpha$ whether or not the first stage fires (Appendix~\ref{app:cobertura})---but
+a fully simultaneous treatment of the two stages is left to future work.
+
+\section{Conclusion}
+
+A single computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, separates the two failure
+modes of estimators of joint probabilities of potential outcomes, orders their finite-sample error
+along one axis (to first order a power of $\rhoh$ with exponent $\approx-1$, consistent with the sparse
+bound of Proposition~\ref{prop:main}; the exact exponent is Monte Carlo evidence), and distills into
+an
+actionable rule that a practitioner computes on their own data to decide between the point estimate and
+bounds. The collapse is \emph{sharp} in structured and overidentified settings, and remains predictive
+---though less power-law-like---in random just-identified mixtures (\S\ref{sec:robustez}): the
+diagnostic always orders the error, and produces the clean $-1$ law when identification is rich. Just as
+the first-stage $F$ statistic made the check for weak instruments routine, $\rhoh$ offers a one-line
+diagnostic for this family of estimators---with the advantage of unifying identification and sparsity in
+a single quantity. The generality of the phenomenon (several latent dimensions and DGP families, with
+predictive generalization to a second estimator) suggests the collapse law may hold for other moment
+estimators on singular models;
+characterizing its scope is future work.
+
+\begin{appendix}
+
+\section{Coverage proof for the sample bounds}
+\label{app:cobertura}
+
+We formalize the guarantee stated in \S\ref{sec:inferencia}. Let $\psi_0=c^\top\theta_0$ with
+$m_0=A\theta_0$ and $\theta_0\in\Delta$. Fixing $\alpha\in(0,1)$, we observe $\hat m=\hat m_n$
+(multinomial frequencies of the $q$ cells from $n$ i.i.d.\ units), choose a radius $\varepsilon>0$ and
+define the sample bounds
+\[
+  \hat{\underline\psi}=\min_{\theta}\,c^\top\theta,\quad
+  \hat{\overline\psi}=\max_{\theta}\,c^\top\theta
+  \qquad\text{s.t.}\qquad \norm{A\theta-\hat m}_\infty\le\varepsilon,\ \ \theta\in\Delta.
+\]
+The argument splits into a \emph{geometric} part, valid for any $\varepsilon$, and a
+\emph{probabilistic} part that only depends on the band event
+$E=\{\norm{m_0-\hat m}_\infty\le\varepsilon\}$.
+
+\begin{lemma}[Coverage conditional on the band event]
+\label{lem:geom}
+For any $\varepsilon>0$, $\ E\subseteq\{\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}]\}$. Hence
+$\PP(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}])\ge\PP(E)$. No rank condition on $A$ is used:
+it holds \emph{whether or not} the model is point identified.
+\end{lemma}
+
+\begin{proof}
+\emph{Feasibility of $\theta_0$ on $E$:} using $A\theta_0=m_0$, on $E$ we have
+$\norm{A\theta_0-\hat m}_\infty=\norm{m_0-\hat m}_\infty\le\varepsilon$, and $\theta_0\in\Delta$; hence
+$\theta_0$ is in the feasible set of both LPs. \emph{Inclusion:} since the minimum (resp.\ maximum) of
+$c^\top\theta$ is taken over a feasible set containing $\theta_0$,
+$\hat{\underline\psi}\le c^\top\theta_0=\psi_0\le\hat{\overline\psi}$ on $E$.
+\end{proof}
+
+It remains to bound $\PP(E)$. We offer two radii; the band event $E$ is cellwise, so a per-cell tail
+bound plus Bonferroni over the $q$ cells suffices.
+
+\begin{lemma}[Hoeffding band: finite-sample, non-degenerate guarantee]
+\label{lem:hoeffding}
+Let $\displaystyle\varepsilon_{\mathrm{H}}=\sqrt{\tfrac{1}{2n}\log(2q/\alpha)}$. Then, for all
+$n\ge 1$, $\ \PP(E)\ge 1-\alpha$, and by Lemma~\ref{lem:geom},
+$\PP(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}])\ge 1-\alpha$ \emph{exactly} in finite
+samples.
+\end{lemma}
+
+\begin{proof}
+Each $\hat m_j=\tfrac1n\sum_{i=1}^n \mathbf 1\{\text{unit }i\text{ in cell }j\}$ is a mean of i.i.d.\
+variables in $[0,1]$; by Hoeffding's inequality,
+$\PP(|\hat m_j-m_{0,j}|\ge \varepsilon_{\mathrm{H}})\le 2\exp(-2n\varepsilon_{\mathrm{H}}^2)=
+2\exp(-\log(2q/\alpha))=\alpha/q$. Bonferroni over the $q$ cells gives
+$\PP(\norm{m_0-\hat m}_\infty>\varepsilon_{\mathrm{H}})\le\alpha$, i.e.\ $\PP(E)\ge 1-\alpha$. Note that
+$\varepsilon_{\mathrm{H}}>0$ always, also when there are empty observed cells.
+\end{proof}
+
+\begin{lemma}[Normal Bonferroni band: asymptotic, less conservative]
+\label{lem:normal}
+Let $\displaystyle\varepsilon_{\mathrm{N}}=z_{1-\alpha/(2q)}\max_{1\le j\le q}\hat s_j$ with
+$\hat s_j=\sqrt{\hat m_j(1-\hat m_j)/n}$. If $\min_j m_{0,j}>0$ is fixed, then
+$\liminf_{n\to\infty}\PP(E)\ge 1-\alpha$, and by Lemma~\ref{lem:geom} coverage is asymptotically
+$\ge 1-\alpha$.
+\end{lemma}
+
+\begin{proof}
+By the CLT, $\sqrt n(\hat m_j-m_{0,j})\Rightarrow\mathcal N(0,m_{0,j}(1-m_{0,j}))$ and $\hat s_j$ is
+consistent for its standard deviation; the per-cell event
+$\{\forall j:\ |\hat m_j-m_{0,j}|\le z_{1-\alpha/(2q)}\hat s_j\}$ has limiting probability
+$\ge 1-q\cdot\tfrac{\alpha}{q}=1-\alpha$ by Bonferroni, and is contained in $E$ because
+$\varepsilon_{\mathrm N}=z_{1-\alpha/(2q)}\max_j\hat s_j\ge z_{1-\alpha/(2q)}\hat s_j$.
+\end{proof}
+
+\begin{remark}[Which to use]
+\label{rem:cualbanda}
+The normal band $\varepsilon_{\mathrm{N}}$ is \emph{less conservative} (narrower) and we use it in the
+experiments; but its guarantee is asymptotic and \emph{degenerates} if a rare cell is empty
+($\hat m_j=0\Rightarrow\hat s_j=0$), precisely in the sparse regime that motivates the paper. The
+Hoeffding band $\varepsilon_{\mathrm{H}}$ is the main fallback with an \emph{exact} finite-sample
+guarantee and never degenerates; per-cell Clopper--Pearson binomial intervals give an intermediate
+band, also exact. In all cases coverage is conservative---single scalar radius via $\max_j$, loose
+Bonferroni under dependence, feasible set larger than $\{\theta_0\}$---; the interval of
+\citet{imbensmanski2004} recovers part of this excess by targeting a \emph{point} of the identified
+set.
+\end{remark}
+
+\section{Data-generating processes and construction of $A$}
+\label{app:dgp}
+
+\paragraph{Generic mixture (oracle setting).} For $L=K^2$ latent types and $q$ observable cells (by
+default $q=L$), the column-stochastic mixture $A\in\RR^{q\times L}$ assigns each type $\ell$ a
+\emph{preferred} cell $\mathrm{pref}(\ell)=\ell \bmod q$ with mass $\delta$ and spreads the rest
+uniformly:
+\[
+  A_{j\ell}=\begin{cases}\delta, & j=\mathrm{pref}(\ell),\\[2pt] \dfrac{1-\delta}{q-1}, & j\neq\mathrm{pref}(\ell),\end{cases}
+  \qquad \delta\in(0,1].
+\]
+The parameter $\delta$ is the \emph{proxy strength}: $\delta\to1$ gives nearly disjoint columns ($A$
+well conditioned, strong identification); $\delta\to 1/q$ makes them nearly uniform ($\smin(A)\to0$,
+weak identification). Each column sums to $1$ by construction. This is the \emph{oracle} setting: $A$ is
+known, isolating the sparsity\,$\times$\,conditioning interaction without the noise of estimating
+$\hat A$.
+
+\paragraph{Random and overidentified mixture (robustness, \S\ref{sec:robustez}).} To rule out that the
+collapse is an artifact of the structured family, we also use a mixture with \emph{no} preferred cell.
+Each column $\ell$ is built independently as
+\[
+  A_{\cdot\ell}=\delta\,d_\ell+(1-\delta)\,\tfrac1q\bm 1_q,\qquad d_\ell\sim\mathrm{Dirichlet}(\bm 1_q),
+\]
+with $d_\ell$ a random vector in $\Delta^{q-1}$ (symmetric Dirichlet with parameter $1$, i.e.\ uniform
+on the simplex of the $q$ cells). Each column sums to $1$ by construction (a convex combination of two
+probability vectors), so $A$ is column-stochastic without further renormalization; $\delta$ keeps its
+role ($\delta\to0\Rightarrow$ columns$\to$uniform, $\smin(A)\to0$; $\delta\to1\Rightarrow$ random peaked
+columns). Full column rank holds with probability $1$ for $\delta>0$ and $q\ge L$ (the columns are
+independent and absolutely continuous); no generated $A$ had $\smin(A)<10^{-9}$ in the reported grid
+(full rank was preserved). The \emph{overidentified} case sets $q=2L$ (more observable cells than
+types). The matrices are generated with the same per-configuration generator
+$\texttt{default\_rng}((\texttt{seed},K,n,\lfloor100\delta\rfloor))$ as the sampling, on the diagnostic
+grid $K\in\{2,\dots,5\}$, $n$ up to $10^4$, $\delta\in\{0.40,\dots,0.85\}$, $R=120$ (frozen CSV in
+\texttt{results/frozen/}).
+
+\paragraph{Latent distribution and sampling.} Unless stated otherwise, $\theta_0\sim
+\mathrm{Dirichlet}(\alpha\bm 1_L)$ with $\alpha=1$ (uniform on $\Delta^{L-1}$), generated with seed
+$\texttt{dgp\_seed}=K$ to fix one $\theta_0$ per dimension. The population moment is $m_0=A\theta_0$.
+From each replicate we draw $n$ i.i.d.\ observations $\sim\mathrm{Multinomial}(n,m_0)$ over the $q$
+cells, and $\hat m$ are the relative frequencies. The structured families of \S\ref{sec:general} replace
+$\theta_0$ by: dominant diagonal (mass concentrated on types $Y(1)=Y(0)$) and \emph{rare causal effect}
+(mass $\ll1$ on the target type).
+
+\paragraph{Real estimators.} For \S\ref{sec:real} (Shingaki--Kuroki Case~2) and \S\ref{sec:nsw} (NSW),
+$A$ is \emph{estimated} from data via the proxy mechanism of the base paper; there $\smin$ and
+$\hat m_{\min}$ are computed on the estimated $\hat A$. The non-compliance estimator (\S\ref{sec:general})
+uses the DGP of \citet{kawakami2023noncompliance} with instrument $Z$ and proxy $W$.
+
+\section{Monte Carlo protocol}
+\label{app:protocolo}
+
+\paragraph{Grids.} Each configuration is a triple $(K,n,\delta)$ (or $(n,\delta)$ with the real
+estimator). The headline sweeps are:
+\begin{center}\footnotesize
+\begin{tabular}{lll}
+\toprule
+Experiment & Grid & Replicates \\
+\midrule
+Collapse (\S\ref{sec:colapso}, Fig.~\ref{fig:colapso}) & $K\!\in\!\{2,3,4,5\}$, $n\!\in\!\{0.5,1,2,5,10,20\}\!\times\!10^3$, $\delta\!\in\!\{0.40,0.55,0.70,0.85\}$ & $R=150$ \\
+Rule C2 (\S\ref{sec:regla}, Tab.~\ref{tab:auc}) & $K\!\in\!\{2,3,4,5\}$, $n\!\in\!\{0.5,1,2,5,10\}\!\times\!10^3$, $\delta\!\in\!\{0.40,0.55,0.70,0.85\}$ & $R=120$ \\
+Real estimator (\S\ref{sec:real}) & $n\!\in\!\{0.5,1,2,5,10,20\}\!\times\!10^3$, $\delta\!\in\!\{0.40,\dots,0.90\}$ & $R=150$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The collapse sweeps $4\times6\times4=96$ configurations. The error metric is the total variation
+$\mathrm{TV}(\hat\theta,\theta_0)=\tfrac12\norm{\hat\theta-\theta_0}_1$ (abstract estimators) or the RMSE
+of the PNS functional (real estimator).
+
+\paragraph{Seeds and reproducibility.} Each configuration uses a NumPy \texttt{default\_rng} generator
+seeded by the tuple $(\texttt{seed},K,n,\lfloor100\delta\rfloor)$, deterministically derived from the
+global seed ($\texttt{seed}=0$ by default), so replicates are independent across configurations and
+reproducible. We report Monte Carlo standard error
+$\mathrm{SE}=\hat\sigma_{\mathrm{TV}}/\sqrt R$ in each cell, and bootstrap confidence intervals ($B$
+resamples over the configurations) for all headline numbers (log-log slopes, $R^2$, AUC, $\rho^\ast$).
+These intervals resample a \emph{deterministic} design grid rather than a random sample of
+configurations, so they quantify sensitivity to the configuration set, not sampling from a population
+of DGPs; we read them as stability bands. The per-experiment CSVs store the seed, configuration and
+estimator version.
+
+\paragraph{Fits.} The collapse law fits $\log\mathrm{TV}=\beta\log\rho+\mathrm{const}$ by least squares
+(discarding $\rho\le0$); the mode decomposition fits
+$\log\mathrm{TV}=\beta_1\log\smin+\beta_2\log\Nmin+\mathrm{const}$. The rule threshold maximizes Youden's
+$J$ and is validated \emph{leave-one-configuration-out}; the breakpoint fits a logistic
+$\sigma(a\log\rho+b)$ by maximum likelihood (BFGS, standardizing $\log\rho$).
+
+\section{Estimator, computation of $\rhoh$, and reproducibility}
+\label{app:repro}
+
+\paragraph{Optimizer.} The moment estimator \eqref{eq:cls} is solved as simplex-constrained least
+squares. The reference backend is \texttt{cvxpy} (convex QP); for the inner bootstrap loops we use
+\texttt{scipy.optimize.minimize} with \texttt{method=SLSQP} (objective $\tfrac12\norm{A\theta-\hat
+m}_W^2$ with analytic gradient $A^\top W(A\theta-\hat m)$, bounds $\theta\in[0,1]^L$, equality
+constraint $\bm1^\top\theta=1$, initialization $\theta^{(0)}=\bm1/L$, \texttt{maxiter}$=200$,
+\texttt{ftol}$=10^{-12}$); a test verifies that both backends agree. The solution is projected onto
+$\Delta$ (clip to $\ge0$ and renormalize) only to absorb small numerical tolerances: the clip acts on
+components of order $10^{-9}$ or smaller and the renormalization divides by a sum $\approx1$, so it does
+not materially change the solution or the objective $\tfrac12\norm{A\theta-\hat m}_W^2$; the test suite
+verifies this against the \texttt{cvxpy} convex QP (no post-processing) on easy cases.
+
+\paragraph{Computing $\rhoh$.} Given a dataset, the diagnostic is computed in $O(qL\min(q,L))$ (one SVD
+of $\hat A$ plus a minimum over $q$ cells):
+\begin{verbatim}
+  Input: A_hat (q x L), cell counts N_j, total n
+  1. m_hat[j] = N_j / n               # observable frequencies
+  2. s = singular_values(A_hat)       # SVD of the mixture
+  3. sigma_min = s[-1]                # smallest singular value
+  4. m_min = min_j m_hat[j]           # rarest observable cell
+     # degeneracy-robust (Jeffreys/KT): (N_j + 1/2)/(n + q/2)
+  5. rho_hat = sigma_min * sqrt(n * m_min)
+  Output: rho_hat   (larger = more reliable point estimate)
+\end{verbatim}
+In the collapse study (oracle), $\hat m_{\min}$ is replaced by the population minimum $\min_j(m_0)_j$
+(available by design), i.e.\ $\rho_0$ is reported; the two agree as $n\,m_{\min,0}\to\infty$.
+
+\paragraph{Reproducibility.} The code is a Python package (\texttt{estimadores\_po}, \emph{src-layout})
+with separate layers \texttt{dgp/}, \texttt{momentos/}, \texttt{estimadores/}, \texttt{diagnostico/} and
+\texttt{experimentos/}; a design invariant is that no estimator accesses the latent type $T$ (only
+$\hat m$, $A$, $W$). Dependencies: \texttt{numpy}, \texttt{scipy}, \texttt{cvxpy}, \texttt{pandas},
+\texttt{matplotlib}. The test suite ($90$ \texttt{pytest} cases) covers the construction of $A$
+(rank/spectrum), population recovery ($m=A\theta_0\Rightarrow\hat\theta=\theta_0$), the latent-vector
+ordering and the bootstrap; the scripts \texttt{run\_small.sh} (fast, reduced $R$),
+\texttt{run\_full.sh} (headline $R$) and \texttt{reproduce\_paper.sh} regenerate all figures and tables
+and compile the PDF.
+
+
+\end{appendix}
+
+\begin{acks}[Acknowledgments]
+The author declares no competing interests. The code, experiment scripts and frozen result CSVs
+supporting this study are openly available at
+\url{https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics} and archived on Zenodo
+(\url{https://doi.org/10.5281/zenodo.20692879}); the NSW data are public \citep{shingaki2021joint}.
+The repository includes a \texttt{pytest} suite and one-command scripts
+(\texttt{run\_small.sh}, \texttt{run\_full.sh}, \texttt{reproduce\_paper.sh}) that regenerate all
+figures and tables.
+\end{acks}
+
+\begin{funding}
+The author received no specific funding for this work.
+\end{funding}
+
+\bibliographystyle{imsart-number}
+\bibliography{references}
+
+\end{document}
