@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Regenera EXACTAMENTE las figuras y tablas de docs/paper.tex (R titulares) y luego
+# Regenera EXACTAMENTE las figuras y tablas de docs/paper_ejs.tex (R titulares) y luego
 # compila el PDF. Salidas: figuras en docs/figuras/ (F1–F8), CSV en results/ y
-# results/frozen/, PDF en docs/paper.pdf.
+# results/frozen/, PDF en docs/paper_ejs.pdf.
 set -e
 cd "$(dirname "$0")"
 
@@ -16,10 +16,10 @@ python3 -m estimadores_po.experimentos.robustez_rho --R 120        # §6.5 (ρ0 
 
 echo; echo "### Compilando manuscritos (EN = envío; ES = borrador) ###"
 cd docs
-for p in paper_ejs paper_en paper; do
+for p in paper_ejs paper_en; do
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
   bibtex "$p" >/dev/null
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
   pdflatex -interaction=nonstopmode -halt-on-error "$p.tex" >/dev/null
 done
-echo "### Listo: docs/paper_ejs.pdf (envío EJS), docs/paper_en.pdf (preview) y docs/paper.pdf ###"
+echo "### Listo: docs/paper_ejs.pdf (envío EJS) y docs/paper_en.pdf (preview) ###"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Corrida COMPLETA con los R titulares del paper (lento: puede tardar bastante).
-# Genera los números de docs/paper.tex y RESULTADOS.md. Para una verificación
+# Genera los números del paper (docs/paper_ejs.tex). Para una verificación
 # rápida usar run_small.sh; para sólo regenerar figuras/tablas, reproduce_paper.sh.
 set -e
 cd "$(dirname "$0")"

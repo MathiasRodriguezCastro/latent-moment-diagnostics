@@ -3,7 +3,7 @@
 Target journal: **Electronic Journal of Statistics** (IMS co-sponsored). The submission manuscript is
 **`docs/paper_ejs.tex`**, written in the official IMS `imsart` class (`\documentclass[ejsv2]{imsart}`).
 It compiles to `docs/paper_ejs.pdf` (18 pp.). `docs/paper_en.tex` (standard `article` class) is kept as
-a readable preview; `sn_frontmatter.tex` is the legacy Springer port (superseded — ignore for EJS).
+a readable preview.
 
 ## Ready-to-upload bundle
 
@@ -55,15 +55,12 @@ Structure already in place (per `ejs-sample.tex`): `\begin{frontmatter}` with `\
 - [ ] Reproducibility: public GitHub repo + Zenodo DOI; `results/frozen/` CSVs; `pytest` suite;
       `run_small.sh` / `run_full.sh` / `reproduce_paper.sh`; `pyproject.toml`; README with exact commands.
 - [ ] Cover letter (`cover_letter.md`) explaining the fit to EJS.
-- [ ] Response-to-reviewers letter (`response_to_reviewers.md`) — only if EJS requests it / for a revision.
 
 ## Files here
 
 | File | Purpose |
 |------|---------|
 | `cover_letter.md`          | Cover letter to the EJS editors (fill the date). |
-| `response_to_reviewers.md` | Item-by-item R→A→C record of the simulated review rounds (for a revision). |
-| `sn_frontmatter.tex`       | Legacy Springer `sn-jnl` front matter (superseded by `paper_ejs.tex`). |
 | `README_submission.md`     | This checklist. |
 
 The EJS manuscript is `../paper_ejs.tex` (PDF: `../paper_ejs.pdf`); the `article`-class preview is

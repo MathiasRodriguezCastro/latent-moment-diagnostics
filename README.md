@@ -8,11 +8,11 @@ potenciales** `π_{ab} = P{Y(1)=a, Y(0)=b}`.
 
 Objetivo del proyecto: separar dos modos de falla (sparsity vs. identificación débil),
 predecirlos con un escalar computable `ρ̂` (C1), convertirlo en diagnóstico accionable (C2) y
-corregir la inferencia en la frontera del simplex (C3). Ver `docs/diseno.tex`.
+corregir la inferencia en la frontera del simplex (C3).
 
 ## Estado
 
-Paquete completo y el paper escrito (`docs/paper.tex`, compila con `pdflatex`+`bibtex`). Resultados:
+Paquete completo y el paper escrito (`docs/paper_ejs.tex`, formato EJS/imsart; compila con `pdflatex`+`bibtex`). Resultados:
 ley de colapso `RMSE ≈ c/ρ̂` (pendiente ≈ −1), descomposición de los dos modos, regla diagnóstica
 accionable (AUC 0.94, validada held-out), generalización (estimador estimado `Â`, otro estimador,
 familias de DGP), inferencia/`bounds` con cobertura probada (Apéndice A) y aplicación al dataset real
@@ -23,15 +23,15 @@ NSW. Apéndices de teoría, protocolo Monte Carlo y reproducibilidad. 90 tests `
 ```bash
 pip install -e .            # deps: numpy scipy cvxpy pandas matplotlib pytest
 ./run_small.sh              # ~5 min: tests + pipeline con R reducido (verifica que corre)
-./run_full.sh              # lento: R titulares (los números de docs/paper.tex)
-./reproduce_paper.sh       # regenera figuras F1–F8 + CSV y COMPILA docs/paper.pdf
+./run_full.sh              # lento: R titulares (los números de docs/paper_ejs.tex)
+./reproduce_paper.sh       # regenera figuras F1–F8 + CSV y COMPILA docs/paper_ejs.pdf
 ```
 
 Salidas esperadas: figuras en `docs/figuras/` (F1 colapso, F2/F3 no-colapso/fase, F4 regla,
 F5 NSW, F6 bounds, F7 inferencia, F8 residuos), CSV de cada experimento en `results/`, y los CSV
 usados para los números titulares congelados en `results/frozen/` (p.ej. `robustez_rho.csv`, la
-comparación ρ0 vs ρ̂ y el colapso con `A` aleatoria/sobreidentificada). El PDF queda en
-`docs/paper.pdf`.
+comparación ρ0 vs ρ̂ y el colapso con `A` aleatoria/sobreidentificada). El PDF de envío queda en
+`docs/paper_ejs.pdf` (y el preview en `article` en `docs/paper_en.pdf`).
 
 ### Infraestructura (M0, validada)
 
@@ -67,7 +67,7 @@ pip install -e .
 
 ```bash
 pytest -q                      # suite de validación (90 tests)
-bash reproducir.sh             # TODOS los experimentos de un comando
+./run_small.sh                 # pipeline reducido de un comando (~5 min)
 # o individualmente:
 python -m estimadores_po.experimentos.experimento_proxy --R 200 --sin-bootstrap        # C1: colapso ρ̂
 python -m estimadores_po.experimentos.diagnostico_c2 --R 150                            # C2: regla accionable
