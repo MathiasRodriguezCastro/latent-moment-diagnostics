@@ -37,7 +37,7 @@
 \runtitle{A finite-sample diagnostic for latent moment estimation}
 
 \begin{aug}
-\author[A]{\fnms{Mathias}~\snm{Rodr\'iguez Castro}\ead[label=e1]{mrodriguezcastro24@gmail.com}}
+\author[A]{\fnms{Mathias}~\snm{Rodr\'iguez Castro}\orcid{0009-0002-7235-7677}\ead[label=e1]{mathiasr@fing.edu.uy}}
 \address[A]{Universidad de la Rep\'ublica, Uruguay\printead[presep={,\ }]{e1}}
 \runauthor{M. Rodr\'iguez Castro}
 \end{aug}
@@ -371,7 +371,7 @@ $\hat m_{\min}$, produces an essentially identical collapse (\S\ref{sec:robustez
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.62\textwidth]{F1_colapso.pdf}
+  \includegraphics[width=0.62\linewidth]{F1_colapso.pdf}
   \caption{\textbf{Collapse law} (oracle setting, $\hat A=A$). The TV error of $96$ configurations
   collapses onto $\mathrm{RMSE}\approx c/\rho_0$ with the oracle diagnostic
   $\rho_0=\smin(A)\sqrt{n\,m_{\min,0}}$ (population minimum); the slope $-0.99$ is consistent with the
@@ -383,8 +383,8 @@ $\hat m_{\min}$, produces an essentially identical collapse (\S\ref{sec:robustez
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.52\textwidth]{F2_no_colapso.pdf}\hfill
-  \includegraphics[width=0.46\textwidth]{F3_fase.pdf}
+  \includegraphics[width=0.52\linewidth]{F2_no_colapso.pdf}\hfill
+  \includegraphics[width=0.46\linewidth]{F3_fase.pdf}
   \caption{\textbf{Left:} $n$ alone does not collapse the error---one curve per $\delta$.
   \textbf{Right:} phase diagram of the error in the (sparsity $n$, identification $\delta$) plane.}
   \label{fig:nocolapso}
@@ -438,7 +438,7 @@ parsimonious diagnostic rather than a structural model of the error.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{F8_residuos.pdf}
+  \includegraphics[width=0.92\linewidth]{F8_residuos.pdf}
   \caption{\textbf{Residual diagnostic.} With the theoretical scalar ($\smin(A)\sqrt{n\,m_{\min}}$) the
   residuals retain a trend in $\delta$ (left); with the refined identification exponent
   ($\smin^{1.44}$) the residuals are flat (right)---the scalar captures the dominant structure across
@@ -567,8 +567,8 @@ study, not a per-dataset tuning.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.52\textwidth]{F4_regla.pdf}\hfill
-  \includegraphics[width=0.46\textwidth]{F5_nsw.pdf}
+  \includegraphics[width=0.52\linewidth]{F4_regla.pdf}\hfill
+  \includegraphics[width=0.46\linewidth]{F5_nsw.pdf}
   \caption{\textbf{Left (rule C2):} probability that the point estimate is reliable vs $\rhoh$; the
   transition at $\rho^\ast$ is sharp. \textbf{Right (real NSW case):} the diagnostic places the NSW
   dataset ($\rhoh=0.010$) in the region where the point estimate is reliable only $\sim$6\,\% of the
@@ -631,7 +631,7 @@ compatible with reporting either.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.92\textwidth]{F7_inferencia.pdf}
+  \includegraphics[width=0.92\linewidth]{F7_inferencia.pdf}
   \caption{\textbf{Inference.} Coverage (left) and CI length (right) of three methods in two regimes.
   In the weak-proxy regime, bootstrap and Bayesian have coverage $1$ but length $\approx 1$ (all
   $[0,1]$, vacuous); subsampling undercovers. In these regimes no CI is both valid \emph{and}
@@ -738,10 +738,14 @@ bound plus Bonferroni over the $q$ cells suffices.
 
 \begin{lemma}[Hoeffding band: finite-sample, non-degenerate guarantee]
 \label{lem:hoeffding}
-Let $\displaystyle\varepsilon_{\mathrm{H}}=\sqrt{\tfrac{1}{2n}\log(2q/\alpha)}$. Then, for all
-$n\ge 1$, $\ \PP(E)\ge 1-\alpha$, and by Lemma~\ref{lem:geom},
-$\PP(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}])\ge 1-\alpha$ \emph{exactly} in finite
-samples.
+\begin{sloppypar}
+Let $\varepsilon_{\mathrm{H}}=\sqrt{\tfrac{1}{2n}\log(2q/\alpha)}$. Then $\PP(E)\ge 1-\alpha$ for all
+$n\ge 1$, and by Lemma~\ref{lem:geom},
+\[
+\PP\bigl(\psi_0\in[\hat{\underline\psi},\hat{\overline\psi}]\bigr)\ge 1-\alpha
+\]
+\emph{exactly} in finite samples.
+\end{sloppypar}
 \end{lemma}
 
 \begin{proof}
@@ -755,10 +759,13 @@ $\varepsilon_{\mathrm{H}}>0$ always, also when there are empty observed cells.
 
 \begin{lemma}[Normal Bonferroni band: asymptotic, less conservative]
 \label{lem:normal}
-Let $\displaystyle\varepsilon_{\mathrm{N}}=z_{1-\alpha/(2q)}\max_{1\le j\le q}\hat s_j$ with
-$\hat s_j=\sqrt{\hat m_j(1-\hat m_j)/n}$. If $\min_j m_{0,j}>0$ is fixed, then
-$\liminf_{n\to\infty}\PP(E)\ge 1-\alpha$, and by Lemma~\ref{lem:geom} coverage is asymptotically
-$\ge 1-\alpha$.
+Let
+\[
+\varepsilon_{\mathrm{N}}=z_{1-\alpha/(2q)}\max_{1\le j\le q}\hat s_j,\qquad
+\hat s_j=\sqrt{\hat m_j(1-\hat m_j)/n}.
+\]
+If $\min_j m_{0,j}>0$ is fixed, then $\liminf_{n\to\infty}\PP(E)\ge 1-\alpha$, and by
+Lemma~\ref{lem:geom} coverage is asymptotically $\ge 1-\alpha$.
 \end{lemma}
 
 \begin{proof}
@@ -835,7 +842,7 @@ uses the DGP of \citet{kawakami2023noncompliance} with instrument $Z$ and proxy 
 
 \paragraph{Grids.} Each configuration is a triple $(K,n,\delta)$ (or $(n,\delta)$ with the real
 estimator). The headline sweeps are:
-\begin{center}\footnotesize
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 \toprule
 Experiment & Grid & Replicates \\
@@ -883,6 +890,7 @@ verifies this against the \texttt{cvxpy} convex QP (no post-processing) on easy 
 
 \paragraph{Computing $\rhoh$.} Given a dataset, the diagnostic is computed in $O(qL\min(q,L))$ (one SVD
 of $\hat A$ plus a minimum over $q$ cells):
+{\footnotesize
 \begin{verbatim}
   Input: A_hat (q x L), cell counts N_j, total n
   1. m_hat[j] = N_j / n               # observable frequencies
@@ -893,6 +901,7 @@ of $\hat A$ plus a minimum over $q$ cells):
   5. rho_hat = sigma_min * sqrt(n * m_min)
   Output: rho_hat   (larger = more reliable point estimate)
 \end{verbatim}
+}
 In the collapse study (oracle), $\hat m_{\min}$ is replaced by the population minimum $\min_j(m_0)_j$
 (available by design), i.e.\ $\rho_0$ is reported; the two agree as $n\,m_{\min,0}\to\infty$.
 

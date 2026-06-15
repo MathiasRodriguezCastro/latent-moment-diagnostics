@@ -16,7 +16,7 @@ it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
 
 - **Author**: Mathias Rodríguez Castro.
 - **Affiliation**: Universidad de la República, Uruguay.
-- **Corresponding-author email**: `mrodriguezcastro24@gmail.com`.
+- **Corresponding-author email**: `mathiasr@fing.edu.uy`.
 - **ORCID**: not registered (optional; free at orcid.org — add via `\orcid{...}` in `\author` if desired).
 - **Funding**: none (`\begin{funding}` in the manuscript).
 - **Repository**: <https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics>.

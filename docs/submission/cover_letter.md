@@ -44,4 +44,4 @@ Thank you for your consideration.
 Sincerely,
 
 Mathias Rodríguez Castro
-Universidad de la República · Uruguay · mrodriguezcastro24@gmail.com
+Universidad de la República · Uruguay · mathiasr@fing.edu.uy
