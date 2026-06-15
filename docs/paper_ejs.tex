@@ -5,6 +5,9 @@
 \RequirePackage{graphicx}
 \RequirePackage{booktabs}
 \RequirePackage{bm}
+%% imsart loads newtxmath, which already provides \mathbb (\PP, \EE, \RR). Load amssymb only as a
+%% fallback if \mathbb is undefined (e.g. a build without newtxmath), to avoid the newtxmath \Bbbk clash.
+\makeatletter\@ifundefined{mathbb}{\RequirePackage{amssymb}}{}\makeatother
 \graphicspath{{figuras/}}
 \emergencystretch=2em
 

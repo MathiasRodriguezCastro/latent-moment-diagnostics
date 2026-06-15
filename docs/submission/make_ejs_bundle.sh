@@ -7,7 +7,7 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"      # docs/submission
 DOCS="$(cd "$HERE/.." && pwd)"             # docs
 OUT="$HERE/ejs_submission.zip"
-FIGS="F1_colapso F2_no_colapso F3_fase F4_regla F5_nsw F6_bounds F7_inferencia F8_residuos"
+FIGS="F1_colapso F2_no_colapso F3_fase F4_regla F5_nsw F7_inferencia F8_residuos"  # F6_bounds no se usa en el .tex
 
 cd "$DOCS"
 echo "### Compilando paper_ejs (genera .bbl + .pdf) ###"
