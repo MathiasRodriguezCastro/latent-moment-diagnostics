@@ -146,9 +146,30 @@ which matches §6.2's $-1.437$ and $-0.473$. No change was needed.
 
 ---
 
+## Round 3 — Final polish (decision: Accept, print-proof copyedits)
+
+The round-3 verification accepted the manuscript with only copyedits. We made the following final
+refinements:
+
+- **Abstract, scope hedge.** "$\rhoh$ collapses the finite-sample error onto a single scalar to first
+  order" → "$\rhoh$ provides a strong one-dimensional ordering of the finite-sample error … an
+  approximate $1/\rhoh$ collapse in structured and overidentified mixtures, and weaker but still
+  predictive behavior in random just-identified ones." This removes any appearance that the abstract
+  outruns §6.5.
+- **Proposition 1, scope statement.** Added after the proof: "this is a local, fixed-$A$,
+  interior-point calculation; it is not intended as a full nonasymptotic theory of the diagnostic …".
+- **§6.7, regime hedge.** "No point-based CI is simultaneously valid and informative" → "In the regimes
+  studied here, no point-based CI is simultaneously valid and informative" (text and Fig. 7 caption).
+- **Fig. 3 (residual diagnostic) copyedit + reproducibility.** The figure label read
+  $\sigma_{\min}^{1.45}\cdot N^{0.48}$ from a stale cache; we regenerated all collapse figures from the
+  current frozen CSV so the label now reads $\sigma_{\min}^{1.44}\cdot N^{0.47}$, matching §6.2
+  ($-1.437$, $-0.473$). We also re-ran the collapse study and re-froze the CSV so that every headline
+  number (collapse slope $-0.987$, $R^2=0.923$; decomposition $-1.437$/$-0.473$; the rule numbers) and
+  every figure derive from a single reproducible run.
+
 ## A note on reproducibility
 
 All numbers in the revision are produced by the released code at fixed seeds. The frozen result CSVs,
 the `pytest` suite, and the one-command scripts (`run_small.sh` / `run_full.sh` /
-`reproduce_paper.sh`) were re-run from a clean clone during preparation of this revision; the rule
-numbers above were refreshed to that run.
+`reproduce_paper.sh`) were re-run from a clean clone during preparation of this revision; the rule and
+collapse numbers were refreshed to that run, and the figures regenerated from the same frozen CSVs.
