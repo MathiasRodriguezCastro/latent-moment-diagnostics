@@ -25,7 +25,7 @@ keywords:
   - ill-conditioned moment estimation
   - partial identification
   - potential outcomes
-doi: "10.5281/zenodo.20692879"
+doi: "10.5281/zenodo.20692878"
 preferred-citation:
   type: article
   title: "A finite-sample diagnostic for sparsity and weak identification in latent moment estimation"

@@ -33,7 +33,7 @@ We believe the paper is a good fit for the *Electronic Journal of Statistics* fo
 - **Reproducibility.** All experiments are driven by a documented Python package with a `pytest` suite,
   frozen result CSVs, and one-command scripts; the code is openly available at
   <https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics> and archived on Zenodo
-  (DOI [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879)).
+  (DOI [10.5281/zenodo.20692878](https://doi.org/10.5281/zenodo.20692878)).
 
 The work is original, has not been published elsewhere, and is not under consideration by another
 journal. The author has no competing interests to declare. We are not aware of related manuscripts

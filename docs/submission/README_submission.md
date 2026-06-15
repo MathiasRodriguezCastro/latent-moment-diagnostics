@@ -20,8 +20,9 @@ it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
 - **ORCID**: not registered (optional; free at orcid.org — add via `\orcid{...}` in `\author` if desired).
 - **Funding**: none (`\begin{funding}` in the manuscript).
 - **Repository**: <https://github.com/MathiasRodriguezCastro/latent-moment-diagnostics>.
-- **Zenodo DOI**: [10.5281/zenodo.20692879](https://doi.org/10.5281/zenodo.20692879).
-  ⚠️ Re-mint a fresh version DOI from a new GitHub release that matches the submitted PDF.
+- **Zenodo DOI**: [10.5281/zenodo.20692878](https://doi.org/10.5281/zenodo.20692878) — this is the
+  **concept DOI** ("all versions"), which always resolves to the latest release, so the manuscript does
+  not need updating again. Cut a new GitHub release so the concept DOI resolves to the submitted code.
 
 ## How to compile `paper_ejs.tex`
 
