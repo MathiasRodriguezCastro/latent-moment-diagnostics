@@ -94,7 +94,8 @@ to trust} the point estimate. This paper provides that signal.
 failure modes---\emph{sparsity} and \emph{weak identification}---and that they combine into a single
 data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, where $\smin(\hat A)$ is the
 smallest singular value of the estimated mixing matrix and $n\,\hat m_{\min}$ is the observed count in
-the rarest cell. Our results: a \textbf{collapse law} with exponent $-1$ motivated by theory
+the rarest cell. Our results: an \textbf{ordering scalar} onto which the error collapses with exponent
+$\approx-1$ to first order, motivated by theory
 (\S\ref{sec:teoria}, \S\ref{sec:colapso}); the \textbf{quantitative separation} of the two modes
 (\S\ref{sec:descomp}); an \textbf{actionable rule} validated held-out (\S\ref{sec:regla});
 \textbf{generalization}---with the \emph{estimated} matrix $\hat A$ (\S\ref{sec:real}) and across
@@ -507,21 +508,24 @@ $\tau=0.05$; results are qualitatively stable for $\tau\in[0.03,0.1]$). The ques
 single observable scalar $\rhoh$---computable without knowing $\theta_0$---predicts that label.
 
 \paragraph{Discriminative power.} As a score for the binary ``reliable'' label, $\rhoh$ attains AUC
-$=0.943$ $[0.938,0.947]$, beating with non-overlapping CIs $n$ ($0.848$), the fit residual
-$\norm{\hat A\hat\theta-\hat m}$ ($0.746$---a good fit does \emph{not} guarantee reliability) and
-$1/\kappa(A)$ ($0.664$); Table~\ref{tab:auc}.
+$=0.943$ $[0.939,0.947]$, beating with non-overlapping CIs $n$ ($0.847$), the fit residual
+$\norm{\hat A\hat\theta-\hat m}$ ($0.745$---a good fit does \emph{not} guarantee reliability) and
+$1/\kappa(A)$ ($0.665$); Table~\ref{tab:auc}.
 
 \paragraph{Threshold and held-out validation.} The threshold $c$ of the rule \emph{``trust if
 $\rhoh\ge c$''} is calibrated by maximizing Youden's $J$ on the ROC. To rule out overfitting we
 validate it \emph{leave-one-configuration-out}: $c$ is calibrated on all configurations $(K,n,\delta)$
-but one and evaluated on the held-out one. Accuracy is $0.876$ in-sample and $0.875$ held-out (averaged
-over held-out configurations)---practically identical, with no out-of-sample loss. The rule thus
-generalizes across latent dimensions ($L=K^2$), sample sizes $n$ and proxy strengths $\delta$.
+but one and evaluated on the held-out one. On the reported grid the Youden-optimal threshold is
+$c=4.28$; accuracy is $0.877$ in-sample and $0.876$ held-out (averaged over held-out
+configurations)---practically identical, with no out-of-sample loss. The rule thus generalizes across
+latent dimensions ($L=K^2$), sample sizes $n$ and proxy strengths $\delta$.
 
 \paragraph{Sharp transition.} A logistic fit $P(\text{reliable})=\sigma(a\log\rhoh+b)$ crosses $0.5$ at
-$\rho^\ast=4.57$ $[4.48,4.65]$ with slope $a=4.7$ (in units of $\log\rhoh$): reliability changes
+$\rho^\ast=4.52$ $[4.45,4.59]$ with slope $a=4.7$ (in units of $\log\rhoh$): reliability changes
 \emph{abruptly} around $\rho^\ast$, not by gradual degradation, which makes the threshold well defined
-(Fig.~\ref{fig:regla}). The \emph{value} of $c$ and $\rho^\ast$ depends on the estimator family and on
+(Fig.~\ref{fig:regla}). The decision threshold $c=4.28$ (Youden-optimal) and the logistic midpoint
+$\rho^\ast=4.52$ are close but distinct---the former maximizes balanced accuracy, the latter is where
+reliability crosses one half---and we report both. The \emph{value} of $c$ and $\rho^\ast$ depends on the estimator family and on
 $\tau$; what generalizes is that a threshold in $\rhoh$ \emph{exists} and is stable within each
 family---for a new estimator, $c$ is recalibrated with one simulation pass, without changing the
 definition of $\rhoh$.
@@ -543,10 +547,10 @@ study, not a per-dataset tuning.
     \toprule
     Diagnostic & AUC (reliability) \\
     \midrule
-    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.938,0.947]$ \\
-    $n$ (sample size) & $0.848\ [0.840,0.856]$ \\
-    moment residual $\norm{\hat A\hat\theta-\hat m}$ & $0.746\ [0.735,0.757]$ \\
-    $1/\kappa(A)$ & $0.664\ [0.652,0.676]$ \\
+    $\rhoh=\smin(A)\sqrt{n\,\hat m_{\min}}$ & $\bm{0.943}\ [0.939,0.947]$ \\
+    $n$ (sample size) & $0.847\ [0.839,0.854]$ \\
+    moment residual $\norm{\hat A\hat\theta-\hat m}$ & $0.745\ [0.734,0.755]$ \\
+    $1/\kappa(A)$ & $0.665\ [0.654,0.675]$ \\
     \bottomrule
   \end{tabular}
   \caption{Ability of each diagnostic to predict, at the instance level, whether the point estimate is
@@ -636,16 +640,21 @@ compatible with reporting either.
 control), whose point result is unstable. The diagnostic computes $\rhoh_{\text{NSW}}=0.010$ and
 $\kappa(\hat P_{x_0})=2240$ (a nearly singular matrix: Condition 6 of Theorem 2 is nearly violated, as
 the paper itself acknowledges). In simulation, instances with such low $\rhoh$ are reliable only $6\%$
-of the time (vs $52\%$ overall, Fig.~\ref{fig:regla} right): the diagnostic \textbf{correctly flags NSW
-as unreliable} and recommends reporting bounds, which explains the instability of the point estimate.
+of the time (vs $52\%$ overall, Fig.~\ref{fig:regla} right): the diagnostic \textbf{places NSW in the
+unreliable region} and recommends reporting bounds, \emph{consistent with} the instability the original
+authors observe. We frame this as internal consistency rather than out-of-sample validation: on real
+data $\theta_0$ is unknown, so there is no ground truth against which to certify the flag---the
+illustration shows that the diagnostic and the published instability point the same way, not that the
+diagnostic is ``correct'' in an absolute sense.
 
 \section{Discussion and limitations}
 
 The contribution turns an opaque, estimator-specific instability into an \emph{interpretable diagnostic
-with a decision rule}. It is worth stating what rests on what: the theory (Proposition~\ref{prop:main})
-grounds the delta \emph{scale} ($\smin^{-1}n^{-1/2}$) and the sparse \emph{form} of the scalar
-($\Nmin$); the exact exponent of the collapse law and the rule threshold $c$ are
-\emph{empirical/calibrated}, validated across latent dimensions, estimators and DGP families.
+with a decision rule}. It is worth stating what rests on what: Proposition~\ref{prop:main} grounds the
+delta \emph{scale} ($\smin^{-1}n^{-1/2}$) and, in the sparse triangular regime, the form $1/\rho_0$;
+the \emph{general} use of $\Nmin$ as the operative count, the exact collapse exponent, and the rule
+threshold $c$ are \emph{empirical/calibrated} (\S\ref{sec:teoria}, \S\ref{sec:colapso}), validated
+across latent dimensions, estimators and DGP families.
 \emph{Limitations.}
 (i) The main study uses oracle $A$; the results with estimated $\hat A$ (\S\ref{sec:real}) show the law
 persists with a flatter exponent---complementary, not identical.
@@ -670,9 +679,10 @@ a fully simultaneous treatment of the two stages is left to future work.
 \section{Conclusion}
 
 A single computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, separates the two failure
-modes of estimators of joint probabilities of potential outcomes, collapses their finite-sample error
-onto a power law with exponent $-1$---consistent with the sparse bound of
-Proposition~\ref{prop:main}; the exact exponent is Monte Carlo evidence---and distills into an
+modes of estimators of joint probabilities of potential outcomes, orders their finite-sample error
+along one axis (to first order a power of $\rhoh$ with exponent $\approx-1$, consistent with the sparse
+bound of Proposition~\ref{prop:main}; the exact exponent is Monte Carlo evidence), and distills into
+an
 actionable rule that a practitioner computes on their own data to decide between the point estimate and
 bounds. The collapse is \emph{sharp} in structured and overidentified settings, and remains predictive
 ---though less power-law-like---in random just-identified mixtures (\S\ref{sec:robustez}): the
