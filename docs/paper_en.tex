@@ -58,10 +58,10 @@ near-singular matrix mixing latent types into observables)---and that they combi
 data-computable scalar, $\rhoh=\smin(\hat A)\sqrt{n\,\hat m_{\min}}$, whose identification component is
 justified by the delta method ($\smin(A)^{-1}n^{-1/2}$) and whose sparse correction uses the
 rarest-cell count. Empirically, $\rhoh$ collapses the finite-sample
-error onto a single curve, $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$, across latent
-dimension, sample size and proxy strength---sharply in structured and overidentified mixtures, and
-more loosely, though still predictively, in random just-identified ones---and it remains predictive
-for a second estimator. It also separates the two modes quantitatively and yields an actionable rule:
+error onto a single scalar to first order, $\mathrm{RMSE}\approx c/\rhoh$ with exponent $\approx-1$,
+across latent dimension, sample size and proxy strength---sharply in structured and overidentified
+mixtures, and more loosely, though still predictively, in random just-identified ones---and it remains
+predictive for a second estimator. It also separates the two modes quantitatively and yields an actionable rule:
 at the
 instance level, $\rhoh$ predicts whether a point estimate is reliable (AUC $0.94$) with a
 held-out-validated threshold. When the rule flags ``unreliable'', point-based confidence intervals are
@@ -133,9 +133,12 @@ rank-deficient and inference based on asymptotic normality or the bootstrap is u
 first-stage $F$ statistic (or the concentration parameter) is the standard diagnostic of
 identification strength. Our $\rhoh$ plays an analogous role---a computable scalar that quantifies
 it---but, unlike $F$, it \emph{combines identification with sparsity} ($\Nmin$), capturing both
-failure modes in a single quantity. The inconsistency of the naive bootstrap at the boundary of the
-parameter space \citep{andrews2000boundary} and consistent alternatives such as subsampling
-\citep{politisromano1999} motivate \S\ref{sec:inferencia}.
+failure modes in a single quantity. When identification is weak, the validity-preserving response is
+\emph{identification-robust} inference---Anderson--Rubin \citep{andersonrubin1949}, the conditional
+likelihood-ratio test \citep{moreira2003}, surveyed by \citet{andrewsstocksun2019}---to which our
+identified-set bounds are closely related (\S\ref{sec:inferencia}). The inconsistency of the naive
+bootstrap at the boundary of the parameter space \citep{andrews2000boundary} and consistent
+alternatives such as subsampling \citep{politisromano1999} further motivate \S\ref{sec:inferencia}.
 
 \paragraph{Finite-sample diagnostics (vs.\ population checks).}
 Unlike checks of \emph{population} identification---ignorability and overlap
@@ -171,7 +174,10 @@ reasons about the common structure \eqref{eq:moments}--\eqref{eq:cls}.
 
 \paragraph{Two failure modes.} The error of $\hat\theta$ degrades for two structurally distinct
 reasons. \emph{Sparsity}: there are few observations per observable cell; this is an effective
-sample-size problem that more data resolve. \emph{Weak identification}: the proxy is uninformative, so
+sample-size problem that more data resolve, and it is the regime in which the normal/$\chi^2$
+approximation for minimum-distance and goodness-of-fit statistics is known to break down in sparse
+contingency tables \citep{morris1975,koehler1986}. \emph{Weak identification}: the proxy is
+uninformative, so
 $A$ is ill-conditioned ($\smin(A)$ small); this is the analogue of a weak instrument
 \citep{stockwrightyogo2002}. The precise distinction matters: if $\smin(A)>0$, more data resolve, but
 the required effective sample size scales as $1/\smin(A)^2$ (Remark~\ref{rem:ess}); only if
@@ -200,10 +206,13 @@ $\rhoh\to\rho_0$; consistency additionally requires that the smallest cell not c
 $n\,m_{\min,0}\to\infty$, to avoid empirical degeneracy ($\hat m_{\min}=0$) in a very sparse triangular
 regime. We abbreviate $\Nmin$ for the rarest-cell count---population ($n\,m_{\min,0}$) in $\rho_0$,
 empirical ($n\,\hat m_{\min}$) in $\rhoh$. Both versions combine the conditioning of the mixture
-($\smin$, identification) with the count in the rarest observable cell ($\Nmin$, \emph{sparsity}); the
-identification part and the dependence on $n$ have an asymptotic basis (Proposition~\ref{prop:main}),
-and the use of the minimum per-cell count instead of the total $n$ is a finite-sample refinement
-(Remark~\ref{rem:Nmin}) documented empirically (\S\ref{sec:colapso}).
+($\smin$, identification) with the count in the rarest observable cell ($\Nmin$, \emph{sparsity}). We
+are explicit about what is theorem and what is heuristic: Proposition~\ref{prop:main} secures only the
+identification-and-size scale $\smin(A)^{-1}n^{-1/2}$ (and, in a sparse triangular regime, the form
+$1/\rho_0$). The use of the \emph{minimum} per-cell count $\Nmin$ in place of the total $n$ is an
+empirically-validated heuristic (Remark~\ref{rem:Nmin}, \S\ref{sec:colapso}), not a consequence of the
+Proposition; we adopt it because it is the simplest single quantity that makes the error collapse, and
+we test rather than assume it.
 
 \paragraph{What is computed.} The collapse study (oracle, \S\ref{sec:colapso}) uses $\smin(A)$ and the
 \emph{population} minimum $m_{\min,0}$---both available by design---i.e.\ $\rho_0$; the actionable rule
@@ -256,7 +265,9 @@ By Assumption~\ref{a2}, for large $n$ the constraints $\theta\ge 0$ are inactive
 $\to 1$, and the complementary event contributes $o(n^{-1})$ to the expectation in the fixed-$A$,
 interior-$\theta_0$ regime considered here: $\hat m$ concentrates in a neighborhood of $m_0$, and by
 local Lipschitz regularity of the constrained least-squares map $\hat\theta$ then lies in an interior
-neighborhood of $\theta_0$, so the active-bound event is eventually negligible. On that event
+neighborhood of $\theta_0$; the active-bound event has probability decaying faster than any power of
+$n$ by multinomial concentration (cf.\ the boundary analysis of \citealp{andrews2000boundary}), hence
+contributes $o(n^{-1})$. On that event
 $\hat\theta$ solves the problem with the \emph{single} active constraint $\bm 1^\top\theta=1$. Writing $\hat\theta=\theta_0+\Delta$ (with
 $\bm 1^\top\Delta=0$, since $\bm 1^\top\theta_0=1$) and using $m_0=A\theta_0$, the objective is
 $\tfrac12\norm{A\Delta-(\hat m-m_0)}_W^2$; that is, $\hat\Delta$ solves the least-squares problem
@@ -408,6 +419,16 @@ this (Fig.~\ref{fig:residuos}): with the theoretical $\rhoh$ the fit residuals s
 $\delta$ ($R^2$ of residuals on $(K,n,\delta)=0.88$); with the refined identification exponent the
 residuals lose all structure ($R^2=0.07$).
 
+\paragraph{Is the collapse a grid artifact?} A natural worry is that $\rhoh$ orders the error only
+because its two factors co-vary across the sweep. They do not: over the $96$ configurations the
+ingredients are nearly orthogonal, $\mathrm{corr}(\log\smin,\log\Nmin)=-0.34$ (variance-inflation
+factor $1.13$), so the $1$-D collapse is not an artifact of grid co-linearity---$\rhoh$ orders the
+error genuinely. The flip side is that, with near-orthogonal predictors, the gap between the $1$-D
+collapse slope (an $\smin$ exponent of $-0.99$) and the $2$-D refinement ($-1.44$) is a real
+misspecification of the \emph{form} of $\rhoh$, not a co-linearity artifact: it is the price of
+compressing two exponents into a single screening scalar, which is exactly why we read $\rhoh$ as a
+parsimonious diagnostic rather than a structural model of the error.
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{F8_residuos.png}
@@ -505,6 +526,17 @@ $\tau$; what generalizes is that a threshold in $\rhoh$ \emph{exists} and is sta
 family---for a new estimator, $c$ is recalibrated with one simulation pass, without changing the
 definition of $\rhoh$.
 
+\paragraph{Recalibration recipe.} Concretely, to obtain $c$ for a new estimator family: (1) build a
+small grid that spans the identification and sparsity axes (e.g.\ $3$--$4$ proxy strengths $\times$
+$4$--$5$ sample sizes $\times$ the latent dimensions of interest---a few dozen configurations
+suffice); (2) at each configuration draw $R\!\approx\!100$ Monte Carlo replicates, fit the estimator,
+and label a replicate \emph{reliable} if $\mathrm{TV}(\hat\theta,\theta_0)\le\tau$ (choose $\tau$ as the
+largest error tolerable for the target functional in the application); (3) pool the replicates and set
+$c$ by maximizing Youden's $J$ of $\rhoh$ against the reliability label, validating
+\emph{leave-one-configuration-out}. The only modeling input is a plausible family of $\theta_0$ and the
+proxy mechanism, the same ingredients the estimator already requires; the cost is one short simulation
+study, not a per-dataset tuning.
+
 \begin{table}[t]
   \centering
   \begin{tabular}{lc}
@@ -542,8 +574,9 @@ interval (CI) built around the \emph{point estimate}. (i) \emph{Valid but vacuou
 regime, the nonparametric bootstrap and a Bayesian credible interval (Dirichlet posterior over the
 cells) have coverage $\approx 1$ but length $\approx[0,1]$---they cover the truth without informing,
 because non-identification is structural. (ii) \emph{Invalid}: $m$-out-of-$n$ subsampling
-\citep{politisromano1999} presupposes $\sqrt n$-consistency; without strong identification that
-assumption fails and it undercovers (coverage $0.13$). No point-based CI is simultaneously valid
+\citep{politisromano1999} is consistent only if the subsample statistic is rescaled by the correct
+convergence rate; the default $\sqrt n$ normalization is misspecified when, under weak identification,
+the local rate is non-standard, so it undercovers (coverage $0.13$). No point-based CI is simultaneously valid
 \emph{and} informative (Fig.~\ref{fig:inferencia}); the statistically informative action is to report
 the \emph{identified set}.
 
@@ -570,6 +603,21 @@ tracks $\rhoh$ (narrow when $\rhoh$ is high, wide-but-honest when low). The inte
 set, interpolating the critical value between $z_{1-\alpha}$ and $z_{1-\alpha/2}$---is $3$--$5\times$
 narrower when the set is wide. This closes the loop: high $\rhoh\Rightarrow$ point estimate; low
 $\rhoh\Rightarrow$ bounds.
+
+\paragraph{Relation to identification-robust inference.} Reporting the identified set is one face of
+\emph{identification-robust} inference, the modern response to weak identification
+\citep{andrewsstocksun2019}: procedures whose validity does not depend on identification strength, and
+so need no pre-test---the Anderson--Rubin statistic \citep{andersonrubin1949} and the conditional
+likelihood-ratio test \citep{moreira2003} are the canonical instrumental-variables examples. Our
+bounds are exactly such an object for the linear-moment model \eqref{eq:moments}: the linear-program
+pair projects an $\norm{\cdot}_\infty$ confidence band for $m_0$ onto $\psi=c^\top\theta$, covering the
+population identified set with probability $\ge 1-\alpha$ \emph{regardless of} $\smin(A)$ and
+\emph{without} a rank condition (Appendix~\ref{app:cobertura})---an Anderson--Rubin-style inversion
+specialized to $\psi$. The complementarity is one of target: an AR/CLR interval returns a single
+calibrated confidence interval for $\psi$ under the maintained model, whereas our bounds return the
+whole identified set and use its \emph{width} as the reliability signal that $\rhoh$ predicts. The
+diagnostic is logically prior to both---it tells the practitioner which regime they are in---and is
+compatible with reporting either.
 
 \begin{figure}[t]
   \centering
@@ -613,6 +661,11 @@ deterministically reproduce the exact point result of
 the NSW case study from the published description---an underdetermination of the published method
 (unspecified initialization/hyperparameters of the augmented Lagrangian)---which is \emph{consistent}
 with the diagnostic placing NSW in the weak-identification region.
+(vi) The point-vs-bounds workflow is a two-stage, data-dependent procedure (test $\rhoh$, then choose
+the report); like any pre-test it carries a selection cost on the final object's coverage. We mitigate
+this by making the second-stage report \emph{honest in either branch}---the identified-set bounds cover
+$\psi_0$ with probability $\ge 1-\alpha$ whether or not the first stage fires (Appendix~\ref{app:cobertura})---but
+a fully simultaneous treatment of the two stages is left to future work.
 
 \section{Conclusion}
 
@@ -804,7 +857,10 @@ global seed ($\texttt{seed}=0$ by default), so replicates are independent across
 reproducible. We report Monte Carlo standard error
 $\mathrm{SE}=\hat\sigma_{\mathrm{TV}}/\sqrt R$ in each cell, and bootstrap confidence intervals ($B$
 resamples over the configurations) for all headline numbers (log-log slopes, $R^2$, AUC, $\rho^\ast$).
-The per-experiment CSVs store the seed, configuration and estimator version.
+These intervals resample a \emph{deterministic} design grid rather than a random sample of
+configurations, so they quantify sensitivity to the configuration set, not sampling from a population
+of DGPs; we read them as stability bands. The per-experiment CSVs store the seed, configuration and
+estimator version.
 
 \paragraph{Fits.} The collapse law fits $\log\mathrm{TV}=\beta\log\rho+\mathrm{const}$ by least squares
 (discarding $\rho\le0$); the mode decomposition fits
