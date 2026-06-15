@@ -5,6 +5,13 @@ Target journal: **Electronic Journal of Statistics** (IMS co-sponsored). The sub
 It compiles to `docs/paper_ejs.pdf` (18 pp.). `docs/paper_en.tex` (standard `article` class) is kept as
 a readable preview; `sn_frontmatter.tex` is the legacy Springer port (superseded — ignore for EJS).
 
+## Ready-to-upload bundle
+
+**`ejs_submission.zip`** is the self-contained upload bundle (16 files: `paper_ejs.tex`,
+`paper_ejs.bbl`, `references.bib`, `imsart.cls/.sty/.bst`, `figuras/F1–F8.png`, `paper_ejs.pdf`). It is
+verified to compile standalone from the `.bbl` alone (no BibTeX), exactly as EJS processes it. Rebuild
+it any time with **`bash docs/submission/make_ejs_bundle.sh`**.
+
 ## Author info — status
 
 - **Author**: Mathias Rodríguez Castro.
